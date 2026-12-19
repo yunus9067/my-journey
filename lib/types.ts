@@ -16,7 +16,7 @@ export type JournalNote = {
   pinnedToDesk: boolean; updatedAt: string; date?: string;
 };
 export type DeskData = {
-  nickname: string; theme: Theme; tasks: ChecklistItem[]; schedules: StudySchedule[];
+  nickname: string; nicknameIsDefault?: boolean; theme: Theme; tasks: ChecklistItem[]; schedules: StudySchedule[];
   notes: JournalNote[]; markers: Record<string, DayMarker>;
 };
 export type StreakStats = { currentStreak: number; weekActiveDays: boolean[] };

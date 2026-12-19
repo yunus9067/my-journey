@@ -1,9 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { APP_NAME } from "@/config/constants";
+import { seasonBootstrap } from "@/lib/seasons";
+import { SeasonProvider } from "@/components/season-provider";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import "./globals.css";
 import "./desk.css";
 import "./journey.css";
+import "./seasons.css";
+import "./language.css";
+import "./welcome.css";
 
 const jakarta = localFont({
   src: [
@@ -18,11 +24,16 @@ const jakarta = localFont({
 
 export const metadata: Metadata = {
   title: APP_NAME,
-  description: "Buku journey untuk kegiatan, jadwal belajar, dan catatan harianmu.",
+  applicationName: APP_NAME,
+  description: `${APP_NAME} adalah buku journey untuk kegiatan, jadwal belajar, dan catatan harianmu.`,
+  appleWebApp: { capable: true, title: APP_NAME },
+  openGraph: { title: APP_NAME, siteName: APP_NAME },
+  twitter: { title: APP_NAME },
 };
 
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#FAF9F6" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="id"><body className={jakarta.className}>{children}</body></html>;
+  return <html lang="id" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: seasonBootstrap }} /></head>
+    <body className={jakarta.className}><LanguageProvider><SeasonProvider>{children}</SeasonProvider></LanguageProvider></body></html>;
 }

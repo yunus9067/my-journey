@@ -347,3 +347,149 @@
   .desk-add-wrap { margin-top: clamp(10px, 1.8vh, 14px); }
   .desk-add-button { min-height: 36px; }
 }
+
+/* Dashboard atmosphere */
+.learning-desk {
+  --desk-dot: rgb(111 98 78 / 34%);
+  --glow-sage: rgb(142 168 138 / 20%);
+  --glow-peach: rgb(246 182 147 / 21%);
+  --mat-edge: rgb(125 101 68 / 12%);
+  --mat-stitch: rgb(129 105 73 / 36%);
+  --mat-shadow: rgb(100 77 45 / 15%);
+  --lamp-warm: #f5c66d;
+  --lamp-strength: .55;
+  --contact: rgb(83 64 40 / 24%);
+  --coaster: #d3a681;
+  --coaster-line: #b78764;
+  --pencil: #dfb67d;
+  --pencil-wood: #f0d4a5;
+  --pencil-tip: #65513d;
+  --pencil-eraser: #d69586;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background-image: radial-gradient(var(--desk-dot) 1px, transparent 1px);
+}
+.learning-desk[data-theme="dark"] {
+  --desk-dot: rgb(205 185 152 / 24%);
+  --glow-sage: rgb(113 148 108 / 12%);
+  --glow-peach: rgb(183 127 78 / 12%);
+  --mat-edge: rgb(0 0 0 / 19%);
+  --mat-stitch: rgb(188 165 129 / 23%);
+  --mat-shadow: rgb(0 0 0 / 28%);
+  --lamp-warm: #e8b65b;
+  --lamp-strength: .85;
+  --contact: rgb(0 0 0 / 42%);
+  --coaster: #70523e;
+  --coaster-line: #947055;
+  --pencil: #af8755;
+  --pencil-wood: #bc9e71;
+  --pencil-tip: #514236;
+  --pencil-eraser: #a66f61;
+}
+.desk-atmosphere {
+  position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none;
+}
+.desk-atmosphere span {
+  position: absolute; width: min(46vw, 580px); aspect-ratio: 1.5;
+  border-radius: 50%; filter: blur(55px);
+}
+.desk-atmosphere span:first-child { left: 5%; top: 28%; background: var(--glow-sage); }
+.desk-atmosphere span:last-child { right: 4%; bottom: 0; background: var(--glow-peach); }
+.learning-desk .desk-surface {
+  position: relative;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, transparent 53%, var(--mat-edge) 100%),
+    repeating-linear-gradient(110deg, transparent 0 3px, rgb(128 105 75 / 3%) 3px 4px);
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / 12%), 0 3px 5px var(--mat-shadow), 0 9px 22px var(--mat-shadow);
+}
+.learning-desk .desk-surface::before {
+  content: ""; position: absolute; inset: 6px; border: 1px dashed var(--mat-stitch);
+  border-radius: 22px; pointer-events: none;
+}
+.learning-desk .lamp-glow-stop { stop-color: var(--lamp-warm); }
+.learning-desk .lamp-pool { opacity: var(--lamp-strength); pointer-events: none; }
+.learning-desk .desk-contact { fill: var(--contact); }
+.learning-desk .coffee-coaster { fill: var(--coaster); stroke: var(--coaster-line); stroke-width: 1.5; }
+.learning-desk .coffee-coaster-line { fill: none; stroke: var(--coaster-line); stroke-width: 1; stroke-dasharray: 2 3; }
+.learning-desk .steam path { transform-box: fill-box; transform-origin: center; }
+.learning-desk .steam-running .steam { animation: none; }
+.learning-desk .coffee-label .art-pill { position: relative; }
+.learning-desk .book-area { position: relative; }
+.learning-desk .desk-pencil {
+  position: absolute; width: clamp(49px, 6vw, 82px); right: 0; bottom: 10%;
+  transform: rotate(-35deg); pointer-events: none;
+}
+.pencil-body { fill: var(--pencil); }
+.pencil-wood { fill: var(--pencil-wood); }
+.pencil-tip { fill: var(--pencil-tip); }
+.pencil-eraser { fill: var(--pencil-eraser); }
+.pencil-line { fill: none; stroke: var(--pencil-tip); stroke-width: .8; opacity: .55; }
+.learning-desk .book-area:not(.book-opening):is(:hover, :focus-within) .book-illustration {
+  transform: translateY(-5px) rotate(0);
+  filter: drop-shadow(5px 13px 9px var(--mat-shadow));
+}
+.learning-desk .desk-card, .learning-desk .desk-note {
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+.learning-desk .desk-note { transform: rotate(-1deg); }
+.learning-desk .desk-note:is(:hover, :focus-within) { transform: translateY(-2px) rotate(0); }
+.learning-desk .desk-card:hover { transform: translateY(-2px); }
+.learning-desk .schedule-empty p { display: flex; align-items: center; gap: 5px; }
+.learning-desk .schedule-empty button {
+  color: var(--ink); font-size: 12px; font-weight: 700; margin-top: 6px;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.learning-desk .desk-add-button { transition: transform .2s ease, box-shadow .2s ease; }
+.learning-desk .desk-add-button:hover { transform: translateY(-2px); box-shadow: 0 4px 10px var(--mat-shadow); }
+.learning-desk .desk-add-button:active { transform: translateY(0); }
+.learning-desk .desk-add-button svg { transition: transform .2s ease; }
+.learning-desk .desk-add-button:hover svg { transform: rotate(12deg); }
+
+@keyframes desk-drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(12px, -10px); }
+}
+@keyframes desk-steam {
+  0% { opacity: 0; transform: translateY(3px); }
+  35% { opacity: .8; }
+  100% { opacity: 0; transform: translateY(-5px); }
+}
+@keyframes desk-twinkle {
+  0%, 75%, 100% { transform: rotate(0); }
+  84% { transform: rotate(9deg) scale(1.08); }
+  92% { transform: rotate(-5deg); }
+}
+@keyframes desk-flame-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+@keyframes desk-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .learning-desk .desk-atmosphere span { animation: desk-drift 14s ease-in-out infinite; }
+  .learning-desk .desk-atmosphere span:last-child { animation-delay: -7s; }
+  .learning-desk .steam path { animation: desk-steam 4s ease-in-out infinite; }
+  .learning-desk .steam path:nth-child(2) { animation-delay: -1.3s; }
+  .learning-desk .steam path:nth-child(3) { animation-delay: -2.6s; }
+  .learning-desk .steam-running .steam path { animation-duration: 2.5s; }
+  .learning-desk .steam-running .coffee-label .art-pill { box-shadow: 0 0 0 2px var(--glow-sage); }
+  .learning-desk .desk-welcome h1 svg,
+  .learning-desk .book-area:is(:hover, :focus-within) .book-stars svg { animation: desk-twinkle 3.8s ease-in-out infinite; }
+  .learning-desk .book-stars svg:last-child { animation-delay: -.5s; }
+  .learning-desk .flame-active svg { animation: desk-flame-pulse 2.8s ease-in-out infinite; }
+  .learning-desk .desk-welcome, .learning-desk .desk-surface, .learning-desk .desk-add-wrap {
+    animation: desk-enter .5s ease-out both;
+  }
+  .learning-desk .desk-surface { animation-delay: .06s; }
+  .learning-desk .desk-add-wrap { animation-delay: .12s; }
+}
+@media (max-width: 1023px) {
+  .learning-desk .desk-pencil, .learning-desk .desk-atmosphere, .learning-desk .desk-surface::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .learning-desk .desk-card, .learning-desk .desk-note, .learning-desk .desk-add-button,
+  .learning-desk .desk-add-button svg { transition: none; }
+}

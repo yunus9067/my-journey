@@ -17,6 +17,9 @@ export function useDesk() {
     const interval = window.setInterval(() => setNow(new Date()), 15000);
     return () => { unsubscribe(); window.clearInterval(interval); };
   }, []);
+  useEffect(() => {
+    if (data) document.documentElement.dataset.theme = data.theme;
+  }, [data]);
   function updateData(patch: Partial<DeskData>) {
     mutateDeskData(previous => ({ ...previous, ...patch }));
   }

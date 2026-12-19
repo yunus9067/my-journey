@@ -1,6 +1,6 @@
-# my-journey
+# CloudsDays
 
-AturHarimu adalah antarmuka buku journey untuk kegiatan, jadwal belajar, dan catatan harian.
+CloudsDays adalah antarmuka buku journey untuk kegiatan, jadwal belajar, dan catatan harian.
 
 ## Menjalankan lokal
 

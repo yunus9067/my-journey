@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays, BookOpen, NotebookPen, Archive, Moon, Sun } from "lucide-react";
@@ -14,6 +16,12 @@ import { NotesBoardTab } from "./notes-board-tab";
 import { ArchiveSummaryTab } from "./archive-summary-tab";
 import { JourneyPageTurn, type PageTurn } from "./journey-page-turn";
 import { MobilePocketCalendar, MobileDayView } from "./mobile-pocket-page";
+import { HolidayPreferencesProvider } from "./holiday-preferences";
+import { SeasonPicker } from "@/components/season-picker";
+import { SeasonalDecor } from "@/components/SeasonalDecor";
+import { useSeason } from "@/hooks/use-season";
+import { LanguageToggle } from "@/components/language-toggle";
+import { displayNickname } from "@/lib/i18n";
 
 const tabs = [
   { id: "hari-ini", label: "Hari Ini", icon: CalendarDays },
@@ -28,7 +36,10 @@ function readTab(): JourneyTab {
 }
 
 export function JourneyShell() {
+  const { t, lang } = useLanguage();
+  const { season } = useSeason();
   const { data, now, updateData, streakStats } = useDesk();
+  const nickname = displayNickname(lang, data?.nickname, data?.nicknameIsDefault);
   const [tab, setTab] = useState<JourneyTab>("hari-ini");
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [month, setMonth] = useState<string | null>(null);
@@ -112,29 +123,33 @@ export function JourneyShell() {
     changeTab("hari-ini");
   }
   return (
+    <HolidayPreferencesProvider>
     <div className="desk-root journey-root" data-theme={data?.theme ?? "light"}>
       <header className="desk-header journey-header">
         <div className="journey-header-inner">
           <div className="journey-header-left">
-            <Link className="journey-pill back-desk" href="/dashboard"><ArrowLeft size={16} /><span>Meja Belajar</span><span className="short-back">Meja</span></Link>
+            <Link className="journey-pill back-desk" href="/dashboard" aria-label={t("Kembali ke Meja Belajar")}><ArrowLeft size={16} /><span>{t("Meja Belajar")}</span><span className="short-back">{t("Meja")}</span></Link>
             <Link className="brand-link journey-brand" href="/dashboard"><BrandLogo /></Link>
+            <SeasonPicker className="journey-season-picker" />
           </div>
-          <strong className="mobile-month">{activeMonth ? formatDate(activeMonth, { month: "short", year: "numeric" }) : "Journey"}</strong>
+          <strong className="mobile-month">{activeMonth ? formatDate(activeMonth, { month: "short", year: "numeric" }, lang) : "Journey"}</strong>
           <div className="journey-header-actions">
-            <button className="journey-pill today-link" type="button" onClick={goToday}><CalendarDays size={16} /> Hari Ini</button>
-            <button className="journey-icon" type="button" aria-label={data?.theme === "dark" ? "Aktifkan tema siang" : "Aktifkan tema malam"}
+            <LanguageToggle />
+            <button className="journey-pill today-link" type="button" onClick={goToday}><CalendarDays size={16} /> {t("Hari Ini")}</button>
+            <button className="journey-icon" type="button" aria-label={data?.theme === "dark" ? t("Aktifkan tema siang") : t("Aktifkan tema malam")}
               onClick={() => updateData({ theme: data?.theme === "dark" ? "light" : "dark" })}>{data?.theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button>
-            <span className="avatar" aria-hidden="true">{(data?.nickname || "Teman").charAt(0).toUpperCase()}</span>
-            <span className="header-name">{data?.nickname || "Teman"}</span>
+            <span className="avatar" aria-hidden="true">{nickname.charAt(0).toUpperCase()}</span>
+            <span className="header-name">{nickname}</span>
           </div>
         </div>
       </header>
       <main className="journey-workspace">
-        {!data || !selected ? <div className="journey-loading" aria-label="Memuat buku journey">Menyiapkan buku journey...</div> :
+        {!data || !selected ? <div className="journey-loading" aria-label={t("Memuat buku journey")}>{t("Menyiapkan buku journey...")}</div> :
           <div className="journey-volume-wrap">
+            <SeasonalDecor season={season} variant="journey" />
             <div className="journey-volume">
               <div className="journey-paper">
-                {tab === "hari-ini" && <button className="journey-ribbon" type="button" onClick={goToday} aria-label="Lompat ke hari ini" title="Hari Ini" />}
+                {tab === "hari-ini" && <button className="journey-ribbon" type="button" onClick={goToday} aria-label={t("Lompat ke hari ini")} title={t("Hari Ini")} />}
                 {tab === "hari-ini" ? <>
                   <div className={"journey-spread" + (turn ? " is-turning" : "")}>
                     <div className="paper-page calendar-page"><JourneyCalendar
@@ -149,8 +164,8 @@ export function JourneyShell() {
                   </div>
                   <div className="mobile-day-view">
                     <div className="segmented-view">
-                      <button type="button" aria-pressed={mobileView === "date"} onClick={() => setMobileView("date")}>Tanggal</button>
-                      <button type="button" aria-pressed={mobileView === "today"} onClick={() => setMobileView("today")}>Hari Ini</button>
+                      <button type="button" aria-pressed={mobileView === "date"} onClick={() => setMobileView("date")}>{t("Tanggal")}</button>
+                      <button type="button" aria-pressed={mobileView === "today"} onClick={() => setMobileView("today")}>{t("Hari Ini")}</button>
                     </div>
                     {mobileView === "date"
                       ? <MobilePocketCalendar date={selected} today={today} data={data} onNavigate={selectDate}
@@ -164,16 +179,17 @@ export function JourneyShell() {
                 </div>}
               </div>
             </div>
-            <nav className="journey-side-tabs" aria-label="Tab buku Journey">
+            <nav className="journey-side-tabs" aria-label={t("Tab buku Journey")}>
               {tabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={"journey-tab tab-" + id}
-                aria-current={tab === id ? "page" : undefined} onClick={() => changeTab(id)}><Icon size={15} /><span>{label}</span></button>)}
+                aria-current={tab === id ? "page" : undefined} onClick={() => changeTab(id)}><Icon size={15} /><span>{t(label)}</span></button>)}
             </nav>
           </div>}
       </main>
-      <nav className="journey-bottom-nav" aria-label="Tab buku Journey">
+      <nav className="journey-bottom-nav" aria-label={t("Tab buku Journey")}>
         {tabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-current={tab === id ? "page" : undefined}
-          onClick={() => changeTab(id)}><Icon size={19} /><span>{label}</span></button>)}
+          onClick={() => changeTab(id)}><Icon size={19} /><span>{t(label)}</span></button>)}
       </nav>
     </div>
+    </HolidayPreferencesProvider>
   );
 }

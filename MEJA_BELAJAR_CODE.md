@@ -319,7 +319,7 @@ export default function HomePage() {
       <header className="brand-area"><BrandLogo /></header>
       <section className="intro-area">
         <div className="eyebrow"><span /> JOURNAL HARIAN</div>
-        <h1>Atur Harimu<br className="heading-break" /> <span className="heading-end">Lebih Seru <Sparkles className="heading-sparkle" size={31} aria-hidden="true" /></span></h1>
+        <h1>CloudsDays<br className="heading-break" /> <span className="heading-end">Lebih Seru <Sparkles className="heading-sparkle" size={31} aria-hidden="true" /></span></h1>
         <p>Tracker kegiatan, jadwal belajar, dan catatan cepat dalam satu buku journey yang hangat.</p>
       </section>
       <aside className="preview-area"><DashboardPreview /></aside>

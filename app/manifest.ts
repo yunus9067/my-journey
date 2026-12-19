@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: APP_NAME,
     short_name: APP_NAME,
-    description: "Buku journey untuk kegiatan dan catatan harian.",
+    description: `${APP_NAME}, buku journey untuk kegiatan dan catatan harian.`,
     start_url: "/",
     display: "standalone",
     background_color: "#FAF9F6",

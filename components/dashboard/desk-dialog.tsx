@@ -1,9 +1,12 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
+
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 export function DeskDialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const { t } = useLanguage();
   const ref = useRef<HTMLDialogElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -22,7 +25,7 @@ export function DeskDialog({ title, onClose, children }: { title: string; onClos
     <dialog ref={ref} className="desk-dialog" onCancel={event => { event.preventDefault(); closeRef.current(); }}
       onClick={event => { if (event.target === event.currentTarget) closeRef.current(); }} aria-label={title}>
       <div className="dialog-content">
-        <div className="dialog-heading"><h2>{title}</h2><button className="icon-button" type="button" onClick={onClose} aria-label="Tutup dialog"><X size={19} /></button></div>
+        <div className="dialog-heading"><h2>{title}</h2><button className="icon-button" type="button" onClick={onClose} aria-label={t("Tutup dialog")}><X size={19} /></button></div>
         {children}
       </div>
     </dialog>

@@ -116,7 +116,8 @@ export function loadDeskData(now: Date): DeskData {
       category: "Belajar" as const, pinnedToDesk: true, updatedAt: stamp,
     }] : [];
     return {
-      nickname: saved.nickname || "Teman", theme: saved.theme === "dark" ? "dark" : "light",
+      nickname: saved.nickname || "Teman", nicknameIsDefault: saved.nicknameIsDefault ?? (!saved.nickname || saved.nickname === "Teman"),
+      theme: saved.theme === "dark" ? "dark" : "light",
       tasks: saved.tasks.map(task => ({ ...task, createdAt: task.createdAt || stamp })),
       schedules, notes, markers: saved.markers || {},
     };

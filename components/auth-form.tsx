@@ -1,11 +1,15 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
+
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { loadDeskData, saveDeskData } from "@/lib/storage";
+import type { TranslationKey } from "@/lib/i18n";
+import { WELCOME_PENDING_KEY } from "@/lib/welcome";
 
-type Errors = { email?: string; password?: string };
+type Errors = { email?: TranslationKey; password?: TranslationKey };
 
 function GoogleIcon() {
   return (
@@ -19,6 +23,7 @@ function GoogleIcon() {
 }
 
 export function AuthForm() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [register, setRegister] = useState(false);
   const [email, setEmail] = useState("");
@@ -30,7 +35,8 @@ export function AuthForm() {
 
   function enterDashboard() {
     setLoading(true);
-    window.setTimeout(() => router.push("/dashboard"), 650);
+    try { sessionStorage.setItem(WELCOME_PENDING_KEY, "1"); } catch { /* Navigation still works without storage. */ }
+    router.push("/dashboard");
   }
 
   function login() {
@@ -41,7 +47,7 @@ export function AuthForm() {
   function registerAccount() {
     // TODO: Supabase Auth
     const data = loadDeskData(new Date());
-    saveDeskData({ ...data, nickname: name.trim() || "Teman" });
+    saveDeskData({ ...data, nickname: name.trim() || "Teman", nicknameIsDefault: !name.trim() });
     enterDashboard();
   }
 
@@ -72,39 +78,39 @@ export function AuthForm() {
   return (
     <div className="auth-controls">
       <button className="google-button" type="button" onClick={signInWithGoogle} disabled={loading}>
-        <GoogleIcon /> Lanjut dengan Google
+        <GoogleIcon /> {t("Lanjut dengan Google")}
       </button>
-      <div className="divider"><span className="desktop-divider">atau masuk dengan email</span><span className="mobile-divider">atau</span></div>
+      <div className="divider"><span className="desktop-divider">{t("atau masuk dengan email")}</span><span className="mobile-divider">{t("atau")}</span></div>
       <form onSubmit={handleSubmit} noValidate>
         <div className="form-fields" key={register ? "register" : "login"}>
           {register && (
             <div className="field">
-              <label htmlFor="nickname">Nama Panggilan <span className="optional">(opsional)</span></label>
-              <input id="nickname" autoComplete="nickname" value={name} onChange={e => setName(e.target.value)} placeholder="Nama kamu" />
+              <label htmlFor="nickname">{t("Nama Panggilan")} <span className="optional">{t("(opsional)")}</span></label>
+              <input id="nickname" autoComplete="nickname" value={name} onChange={e => setName(e.target.value)} placeholder={t("Nama kamu")} />
             </div>
           )}
           <div className="field">
             <label htmlFor="email">Email</label>
             <input id="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="nama@email.com" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} />
-            {errors.email && <p className="field-error" id="email-error" role="alert">{errors.email}</p>}
+            {errors.email && <p className="field-error" id="email-error" role="alert">{t(errors.email)}</p>}
           </div>
           <div className="field">
             <label htmlFor="password">Password</label>
             <div className="password-wrap">
-              <input id="password" type={visible ? "text" : "password"} autoComplete={register ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="Minimal 6 karakter" aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-error" : undefined} />
-              <button type="button" className="eye-button" onClick={() => setVisible(!visible)} aria-label={visible ? "Sembunyikan password" : "Tampilkan password"} aria-pressed={visible}>
+              <input id="password" type={visible ? "text" : "password"} autoComplete={register ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder={t("Minimal 6 karakter")} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-error" : undefined} />
+              <button type="button" className="eye-button" onClick={() => setVisible(!visible)} aria-label={visible ? t("Sembunyikan password") : t("Tampilkan password")} aria-pressed={visible}>
                 {visible ? <EyeOff size={19} /> : <Eye size={19} />}
               </button>
             </div>
-            {errors.password && <p className="field-error" id="password-error" role="alert">{errors.password}</p>}
+            {errors.password && <p className="field-error" id="password-error" role="alert">{t(errors.password)}</p>}
           </div>
         </div>
         <button type="submit" className="primary-button" disabled={loading}>
-          {loading ? <><LoaderCircle className="spin" size={19} /> Sebentar...</> : register ? "Daftar Akun" : "Masuk"}
+          {loading ? <><LoaderCircle className="spin" size={19} /> {t("Sebentar...")}</> : register ? t("Daftar Akun") : t("Masuk")}
         </button>
       </form>
-      <p className="mode-switch">{register ? "Sudah punya akun?" : "Belum punya akun?"}{" "}
-        <button type="button" onClick={toggleMode} disabled={loading}>{register ? "Masuk" : "Daftar"}</button>
+      <p className="mode-switch">{register ? t("Sudah punya akun?") : t("Belum punya akun?")}{" "}
+        <button type="button" onClick={toggleMode} disabled={loading}>{register ? t("Masuk") : t("Daftar")}</button>
       </p>
     </div>
   );

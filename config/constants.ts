@@ -1,1 +1,1 @@
-export const APP_NAME = "AturHarimu";
+export const APP_NAME = "CloudsDays";

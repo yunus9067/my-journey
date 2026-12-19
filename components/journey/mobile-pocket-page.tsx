@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
+
 import { useCallback, useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { addDays, formatDate, monthStart, shiftMonth } from "@/lib/mock-data";
@@ -84,9 +86,10 @@ function PocketSheet({ turn, date, renderPage, onFinish, swipe }: {
 export function MobilePocketCalendar({ date, today, data, onNavigate, onSelect }: {
   date: string; today: string; data: DeskData; onNavigate: (date: string) => void; onSelect: (date: string) => void;
 }) {
+  const { t } = useLanguage();
   const pocket = usePocketTurn(date, onNavigate);
   const headingMonth = pocket.turn?.direction === "next" ? pocket.turn.toDate : pocket.turn?.fromDate ?? date;
-  return <section className="pocket-calendar" aria-label="Kalender bulanan mobile">
+  return <section className="pocket-calendar" aria-label={t("Kalender bulanan mobile")}>
     <CalendarNavigation month={headingMonth} onMonth={(_, step) => pocket.stepMonth(step)} onToday={() => pocket.go(today)} />
     <PocketSheet turn={pocket.turn} date={date} onFinish={pocket.finish} swipe={step => pocket.stepMonth(step)} renderPage={pageDate =>
       <JourneyCalendar selected={pageDate} month={monthStart(pageDate)} today={today} data={data} hideNavigation
@@ -97,11 +100,12 @@ export function MobilePocketCalendar({ date, today, data, onNavigate, onSelect }
 export function MobileDayView({ date, today, data, streak, onNavigate }: {
   date: string; today: string; data: DeskData; streak: number; onNavigate: (date: string) => void;
 }) {
+  const { t, lang } = useLanguage();
   return <section className="mobile-day-panel">
     <div className="mobile-week-controls">
-      <button className="journey-icon" type="button" aria-label="Minggu sebelumnya" onClick={() => onNavigate(addDays(date, -7))}><ChevronLeft size={16} /></button>
-      <span>{formatDate(date, { month: "long", year: "numeric" })}</span>
-      <button className="journey-icon" type="button" aria-label="Minggu berikutnya" onClick={() => onNavigate(addDays(date, 7))}><ChevronRight size={16} /></button>
+      <button className="journey-icon" type="button" aria-label={t("Minggu sebelumnya")} onClick={() => onNavigate(addDays(date, -7))}><ChevronLeft size={16} /></button>
+      <span>{formatDate(date, { month: "long", year: "numeric" }, lang)}</span>
+      <button className="journey-icon" type="button" aria-label={t("Minggu berikutnya")} onClick={() => onNavigate(addDays(date, 7))}><ChevronRight size={16} /></button>
     </div>
     <WeekStrip selected={date} today={today} data={data} onSelect={onNavigate} />
     <DayDetailPanel date={date} data={data} streak={streak} />

@@ -6,7 +6,9 @@ export function CoffeeArt({ running }: { running: boolean }) {
         <path d="M71 33 Q64 25 71 17 T71 3" />
         <path d="M87 36 Q80 28 87 21 T87 9" />
       </g>
-      <ellipse cx="75" cy="96" rx="54" ry="9" fill="#78674e" opacity=".16" />
+      <ellipse className="desk-contact" cx="75" cy="101" rx="54" ry="7" />
+      <ellipse className="coffee-coaster" cx="75" cy="94" rx="54" ry="12" />
+      <ellipse className="coffee-coaster-line" cx="75" cy="94" rx="47" ry="8" />
       <g stroke="#8b7765" strokeWidth="2.3">
         <path d="M106 49 Q132 43 130 60 Q129 75 108 74" fill="#e5cdb6" />
         <path d="M109 55 Q123 51 122 61 Q121 69 109 68" fill="#f3ece1" />

@@ -425,3 +425,58 @@
   .mood-button { width: 22px; height: 22px; }
   .archive-stats article { padding: 6px; }
 }
+
+/* Hari besar bersifat informatif dan terpisah dari penanda pengguna. */
+.journey-root {
+  --holiday-national: #984732;
+  --holiday-cuti: #b9754e;
+  --holiday-commemoration: #8570a7;
+  --holiday-badge: #f8e5d6;
+  --holiday-badge-ink: #674333;
+  --holiday-border: #dfbda5;
+}
+.journey-root[data-theme="dark"] {
+  --holiday-national: #f0a28a;
+  --holiday-cuti: #e3a37e;
+  --holiday-commemoration: #c2a9e5;
+  --holiday-badge: #45362e;
+  --holiday-badge-ink: #f3d5bd;
+  --holiday-border: #705445;
+}
+.day-cell.national-holiday:not(.selected) .day-number { color: var(--holiday-national); }
+.holiday-cell-dots {
+  position: absolute; top: 1px; right: -4px; display: flex; gap: 2px;
+  pointer-events: none;
+}
+.holiday-dot, .holiday-legend-dot {
+  display: inline-block; width: 5px; height: 5px; border-radius: 50%; flex: none;
+}
+.holiday-dot.cuti { background: var(--holiday-cuti); }
+.holiday-dot.commemoration { background: var(--holiday-commemoration); }
+.holiday-legend-dot { background: var(--holiday-national); width: 7px; height: 7px; }
+.calendar-legend { flex-wrap: nowrap; gap: clamp(4px, .65vw, 10px); }
+.calendar-legend span { gap: 3px; white-space: nowrap; }
+.holiday-visibility {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  border: 1px solid var(--journal-rule); border-radius: 8px; padding: 3px 6px;
+  background: transparent; color: var(--muted); font-size: 10px; font-weight: 700;
+}
+.calendar-legend .holiday-visibility { padding: 2px; font-size: 0; border: 0; flex: none; }
+.holiday-visibility[aria-pressed="false"] { opacity: .7; }
+.detail-holiday-toggle { display: none; }
+.holiday-info {
+  display: flex; align-items: flex-start; gap: 7px; min-width: 0;
+  background: var(--holiday-badge); color: var(--holiday-badge-ink);
+  border: 1px solid var(--holiday-border); border-radius: 10px; padding: 7px 10px;
+  font-size: 12px; line-height: 1.4; overflow-wrap: anywhere;
+}
+.holiday-info > svg { flex: none; margin-top: 1px; }
+.holiday-info span { font-size: 11px; }
+@media (max-width: 1023px) {
+  .detail-holiday-toggle { display: inline-flex; align-self: flex-start; }
+  .calendar-legend { gap: 5px; padding-inline: 3px; font-size: 9px; }
+  .calendar-legend svg { width: 12px; height: 12px; }
+}
+@media (max-width: 379px) {
+  .calendar-legend { gap: 1.5px; padding-inline: 2px; }
+}

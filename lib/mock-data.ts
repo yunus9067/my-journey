@@ -1,4 +1,5 @@
 import type { DayMarker, DeskData } from "./types";
+import { localeForLanguage, type Language } from "./i18n";
 
 export function formatLocalDate(date: Date) {
   return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
@@ -19,8 +20,8 @@ export function shiftMonth(value: string, count: number) {
   date.setMonth(date.getMonth() + count);
   return localDate(date);
 }
-export function formatDate(value: string, options: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat("id-ID", options).format(parseLocalDate(value));
+export function formatDate(value: string, options: Intl.DateTimeFormatOptions, lang: Language = "id") {
+  return new Intl.DateTimeFormat(localeForLanguage(lang), options).format(parseLocalDate(value));
 }
 export const emptyMarker: DayMarker = { highlighter: "none", completedSticker: null, mood: "none" };
 
@@ -30,7 +31,7 @@ export function createMockData(now: Date): DeskData {
   const first = monthStart(date);
   const mark = (highlighter: DayMarker["highlighter"], mood: DayMarker["mood"]): DayMarker => ({ highlighter, mood, completedSticker: null });
   return {
-    nickname: "Teman", theme: "light",
+    nickname: "Teman", nicknameIsDefault: true, theme: "light",
     tasks: [
       { id: "review", title: "Review bab 3", date, done: false, createdAt: stamp },
       { id: "practice", title: "Latihan soal", date, done: false, createdAt: stamp },

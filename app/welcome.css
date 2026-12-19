@@ -1,0 +1,69 @@
+.welcome-overlay {
+  --welcome-ink: #2d2c2a;
+  --welcome-muted: #6e6a63;
+  --welcome-cloud-fill: color-mix(in srgb, var(--season-highlight, #e4eddf) 65%, #fffdf9);
+  --welcome-cloud-stroke: var(--season-accent, #526e50);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: clip;
+  text-align: center;
+  user-select: none;
+  color: var(--welcome-ink);
+  background-color: var(--season-bg, #faf9f6);
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--season-dot, #a89c89) 30%, transparent) 1px, transparent 1px),
+    radial-gradient(ellipse at 22% 24%, color-mix(in srgb, var(--season-glow-1, #e4eddf) 30%, transparent), transparent 50%),
+    radial-gradient(ellipse at 80% 78%, color-mix(in srgb, var(--season-glow-2, #f6d5c3) 25%, transparent), transparent 48%);
+  background-size: 19px 19px, 100% 100%, 100% 100%;
+  animation: welcome-in 250ms ease-out both;
+  outline: none;
+  cursor: pointer;
+}
+html[data-theme="dark"] .welcome-overlay {
+  --welcome-ink: #f4efe6;
+  --welcome-muted: #b5aea2;
+  --welcome-cloud-fill: color-mix(in srgb, var(--season-highlight, #526e50) 25%, var(--season-bg, #1e1d1b));
+}
+.welcome-content { display: flex; flex-direction: column; align-items: center; width: min(100%, 540px); }
+.welcome-cloud { margin-bottom: 18px; animation: welcome-float 5s ease-in-out infinite; }
+.welcome-headline {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.welcome-headline::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -2%;
+  right: -2%;
+  bottom: 2%;
+  height: 23%;
+  border-radius: 45% 20% 35% 25%;
+  background: color-mix(in srgb, var(--season-highlight, #e4eddf) 65%, transparent);
+  transform: rotate(-1deg);
+}
+.welcome-subtitle { margin-top: 12px; font-size: clamp(14px, 2vw, 17px); line-height: 1.5; color: var(--welcome-muted); }
+.welcome-progress { width: min(180px, 70%); height: 2px; margin-top: 26px; background: color-mix(in srgb, var(--season-accent, #526e50) 18%, transparent); border-radius: 2px; overflow: hidden; }
+.welcome-progress span { display: block; width: 100%; height: 100%; background: var(--season-accent, #526e50); transform-origin: left; animation: welcome-progress 1500ms linear both; }
+.welcome-skip { margin-top: 16px; font-size: 12px; color: var(--welcome-muted); opacity: .85; }
+.welcome-leaving { animation: welcome-out 350ms ease-in both; }
+@keyframes welcome-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes welcome-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes welcome-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes welcome-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .welcome-overlay, .welcome-leaving, .welcome-cloud, .welcome-progress span { animation: none; }
+}

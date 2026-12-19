@@ -1,19 +1,27 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
+
 import type { Theme } from "@/lib/types";
 
 export function DeskLampToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
+  const { t } = useLanguage();
   return (
-    <button className="lamp-control desk-art-button" type="button" onClick={onToggle} aria-label={theme === "dark" ? "Nyalakan tema siang" : "Nyalakan tema malam"}>
+    <button className="lamp-control desk-art-button" type="button" onClick={onToggle} title={theme === "dark" ? t("Ubah ke mode terang") : t("Ubah ke Cozy Dark Mode")} aria-label={theme === "dark" ? t("Nyalakan tema siang") : t("Nyalakan tema malam")}>
       <svg className="lamp-art" viewBox="0 0 180 145" aria-hidden="true">
         <defs>
           <linearGradient id="lamp-light" x1="0" y1="0" x2="1" y2="1">
             <stop stopColor="#ffe6a0" stopOpacity=".85" />
             <stop offset="1" stopColor="#ffe6a0" stopOpacity="0" />
           </linearGradient>
+          <radialGradient id="desk-lamp-pool">
+            <stop className="lamp-glow-stop" stopOpacity=".65" />
+            <stop offset="1" className="lamp-glow-stop" stopOpacity="0" />
+          </radialGradient>
         </defs>
         <path className="lamp-beam" d="M108 48 170 111 95 83 88 57Z" fill="url(#lamp-light)" />
-        <ellipse cx="53" cy="132" rx="38" ry="5" fill="#77684e" opacity=".18" />
+        <ellipse className="lamp-pool" cx="133" cy="100" rx="42" ry="17" fill="url(#desk-lamp-pool)" />
+        <ellipse className="desk-contact" cx="53" cy="132" rx="38" ry="5" />
         <g stroke="#756c5e" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">
           <path d="M47 122 29 77 66 36" fill="none" strokeWidth="8" />
           <path d="M47 122 29 77 66 36" fill="none" stroke="#c8bfab" strokeWidth="4" />
@@ -24,7 +32,7 @@ export function DeskLampToggle({ theme, onToggle }: { theme: Theme; onToggle: ()
           <path d="M31 121 Q53 115 71 121 L78 129 H25Z" fill="#b7ad98" />
         </g>
       </svg>
-      <span className="art-pill">Tema ({theme === "dark" ? "Malam" : "Siang"})</span>
+      <span className="art-pill">{t(theme === "dark" ? "Tema (Malam)" : "Tema (Siang)")}</span>
     </button>
   );
 }
