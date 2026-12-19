@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { APP_NAME } from "@/config/constants";
 import "./globals.css";
+import "./desk.css";
 
 const jakarta = localFont({
   src: [

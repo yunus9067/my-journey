@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { loadDeskData, saveDeskData } from "@/lib/storage";
 
 type Errors = { email?: string; password?: string };
 
@@ -39,6 +40,8 @@ export function AuthForm() {
 
   function registerAccount() {
     // TODO: Supabase Auth
+    const data = loadDeskData(new Date());
+    saveDeskData({ ...data, nickname: name.trim() || "Teman" });
     enterDashboard();
   }
 

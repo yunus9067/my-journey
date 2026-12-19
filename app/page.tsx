@@ -5,7 +5,8 @@ import { Sparkles } from "lucide-react";
 
 export default function HomePage() {
   return (
-    <main className="auth-layout">
+    <main className="auth-shell">
+      <div className="auth-layout">
       <header className="brand-area"><BrandLogo /></header>
       <section className="intro-area">
         <div className="eyebrow"><span /> JOURNAL HARIAN</div>
@@ -14,6 +15,7 @@ export default function HomePage() {
       </section>
       <aside className="preview-area"><DashboardPreview /></aside>
       <div className="form-area"><AuthForm /></div>
+      </div>
     </main>
   );
 }
