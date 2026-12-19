@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { authClient } from "@/lib/auth-client";
@@ -9,6 +9,7 @@ import type { TranslationKey } from "@/lib/i18n";
 import { resetCloudSession } from "@/lib/storage";
 import { WELCOME_PENDING_KEY } from "@/lib/welcome";
 
+type Mode = "login" | "register" | "forgot";
 type Errors = { email?: TranslationKey; password?: TranslationKey };
 
 function GoogleIcon() {
@@ -25,7 +26,7 @@ function GoogleIcon() {
 export function AuthForm() {
   const { t, lang } = useLanguage();
   const router = useRouter();
-  const [register, setRegister] = useState(false);
+  const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -33,10 +34,30 @@ export function AuthForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [needsVerify, setNeedsVerify] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  function mapAuthError(raw?: string) {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const err = params.get("error");
+    if (err) {
+      setFormError(
+        lang === "en"
+          ? "Could not sign in with Google. Please try again."
+          : "Gagal masuk dengan Google. Coba lagi, ya.",
+      );
+    }
+  }, [lang]);
+
+  function mapAuthError(raw?: string, code?: string) {
     const msg = (raw ?? "").toLowerCase();
+    const errCode = (code ?? "").toUpperCase();
+    if (errCode === "EMAIL_NOT_VERIFIED" || msg.includes("not verified")) {
+      setNeedsVerify(true);
+      return lang === "en"
+        ? "Please verify your email first. Check your inbox or spam folder."
+        : "Email kamu belum diverifikasi. Cek inbox atau folder spam, ya.";
+    }
     if (msg.includes("invalid email") || msg.includes("invalid credentials") || msg.includes("password")) {
       return lang === "en" ? "Incorrect email or password." : "Email atau password salah, ya.";
     }
@@ -61,13 +82,14 @@ export function AuthForm() {
     setLoading(true);
     setFormError(null);
     setNotice(null);
+    setNeedsVerify(false);
     try {
       const result = await authClient.signIn.email({
         email: email.trim(),
         password,
       });
       if (result.error) {
-        setFormError(mapAuthError(result.error.message));
+        setFormError(mapAuthError(result.error.message, result.error.code));
         setLoading(false);
         return;
       }
@@ -82,31 +104,115 @@ export function AuthForm() {
     setLoading(true);
     setFormError(null);
     setNotice(null);
+    setNeedsVerify(false);
     try {
       const result = await authClient.signUp.email({
         email: email.trim(),
         password,
         name: name.trim() || "Teman",
+        callbackURL: "/dashboard",
       });
       if (result.error) {
-        setFormError(mapAuthError(result.error.message));
+        setFormError(mapAuthError(result.error.message, result.error.code));
         setLoading(false);
         return;
       }
-      enterDashboard();
+      const hasToken = Boolean(result.data && "token" in result.data && result.data.token);
+      if (hasToken) {
+        enterDashboard();
+        return;
+      }
+      setNeedsVerify(true);
+      setNotice(
+        lang === "en"
+          ? "Account created! Please check your email inbox to verify before signing in."
+          : "Akun dibuat! Cek inbox email kamu untuk verifikasi sebelum masuk, ya.",
+      );
+      setLoading(false);
     } catch {
       setFormError(mapAuthError());
       setLoading(false);
     }
   }
 
-  function signInWithGoogle() {
+  async function requestReset() {
+    setLoading(true);
     setFormError(null);
-    setNotice(
-      lang === "en"
-        ? "Google sign-in is coming soon. Please continue with email for now."
-        : "Login Google segera hadir. Untuk sementara masuk dengan email, ya.",
-    );
+    setNotice(null);
+    try {
+      const result = await authClient.requestPasswordReset({
+        email: email.trim(),
+        redirectTo: "/reset-password",
+      });
+      if (result.error) {
+        setFormError(mapAuthError(result.error.message, result.error.code));
+        setLoading(false);
+        return;
+      }
+      setNotice(
+        lang === "en"
+          ? "If that email is registered, we've sent a password reset link."
+          : "Jika email terdaftar, tautan reset password sudah dikirim ke inbox kamu.",
+      );
+    } catch {
+      setFormError(mapAuthError());
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function resendVerification() {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrors({ email: "Masukkan alamat email yang valid, ya." });
+      return;
+    }
+    setLoading(true);
+    setFormError(null);
+    setNotice(null);
+    try {
+      const result = await authClient.sendVerificationEmail({
+        email: email.trim(),
+        callbackURL: "/dashboard",
+      });
+      if (result.error) {
+        setFormError(mapAuthError(result.error.message, result.error.code));
+      } else {
+        setNotice(
+          lang === "en"
+            ? "Verification email sent. Please check your inbox or spam folder."
+            : "Email verifikasi dikirim ulang. Cek inbox atau folder spam, ya.",
+        );
+      }
+    } catch {
+      setFormError(mapAuthError());
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function signInWithGoogle() {
+    setLoading(true);
+    setFormError(null);
+    setNotice(null);
+    setNeedsVerify(false);
+    resetCloudSession();
+    try {
+      sessionStorage.setItem(WELCOME_PENDING_KEY, "1");
+    } catch { /* Navigation still works without storage. */ }
+    try {
+      const result = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+        errorCallbackURL: "/?error=google",
+      });
+      if (result?.error) {
+        setFormError(mapAuthError(result.error.message, result.error.code));
+        setLoading(false);
+      }
+    } catch {
+      setFormError(mapAuthError());
+      setLoading(false);
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -115,33 +221,44 @@ export function AuthForm() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       nextErrors.email = "Masukkan alamat email yang valid, ya.";
     }
-    if (password.length < 6) nextErrors.password = "Password minimal 6 karakter, ya.";
+    if (mode !== "forgot" && password.length < 6) {
+      nextErrors.password = "Password minimal 6 karakter, ya.";
+    }
     setErrors(nextErrors);
     setFormError(null);
     setNotice(null);
     if (Object.keys(nextErrors).length) return;
-    if (register) void registerAccount();
+    if (mode === "register") void registerAccount();
+    else if (mode === "forgot") void requestReset();
     else void login();
   }
 
-  function toggleMode() {
-    setRegister(!register);
+  function switchMode(next: Mode) {
+    setMode(next);
     setErrors({});
     setFormError(null);
     setNotice(null);
+    setNeedsVerify(false);
     setVisible(false);
   }
 
   return (
     <div className="auth-controls">
-      <button className="google-button" type="button" onClick={signInWithGoogle} disabled={loading}>
-        <GoogleIcon /> {t("Lanjut dengan Google")}
-      </button>
-      {notice && <p className="field-error" role="status">{notice}</p>}
-      <div className="divider"><span className="desktop-divider">{t("atau masuk dengan email")}</span><span className="mobile-divider">{t("atau")}</span></div>
+      {mode !== "forgot" && (
+        <>
+          <button className="google-button" type="button" onClick={signInWithGoogle} disabled={loading}>
+            <GoogleIcon /> {t("Lanjut dengan Google")}
+          </button>
+          <div className="divider">
+            <span className="desktop-divider">{t("atau masuk dengan email")}</span>
+            <span className="mobile-divider">{t("atau")}</span>
+          </div>
+        </>
+      )}
+
       <form onSubmit={handleSubmit} noValidate>
-        <div className="form-fields" key={register ? "register" : "login"}>
-          {register && (
+        <div className="form-fields" key={mode}>
+          {mode === "register" && (
             <div className="field">
               <label htmlFor="nickname">{t("Nama Panggilan")} <span className="optional">{t("(opsional)")}</span></label>
               <input id="nickname" autoComplete="nickname" value={name} onChange={e => setName(e.target.value)} placeholder={t("Nama kamu")} />
@@ -152,24 +269,68 @@ export function AuthForm() {
             <input id="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="nama@email.com" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} />
             {errors.email && <p className="field-error" id="email-error" role="alert">{t(errors.email)}</p>}
           </div>
-          <div className="field">
-            <label htmlFor="password">Password</label>
-            <div className="password-wrap">
-              <input id="password" type={visible ? "text" : "password"} autoComplete={register ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder={t("Minimal 6 karakter")} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-error" : undefined} />
-              <button type="button" className="eye-button" onClick={() => setVisible(!visible)} aria-label={visible ? t("Sembunyikan password") : t("Tampilkan password")} aria-pressed={visible}>
-                {visible ? <EyeOff size={19} /> : <Eye size={19} />}
-              </button>
+          {mode !== "forgot" && (
+            <div className="field">
+              <label htmlFor="password">Password</label>
+              <div className="password-wrap">
+                <input id="password" type={visible ? "text" : "password"} autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder={t("Minimal 6 karakter")} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-error" : undefined} />
+                <button type="button" className="eye-button" onClick={() => setVisible(!visible)} aria-label={visible ? t("Sembunyikan password") : t("Tampilkan password")} aria-pressed={visible}>
+                  {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+                </button>
+              </div>
+              {errors.password && <p className="field-error" id="password-error" role="alert">{t(errors.password)}</p>}
             </div>
-            {errors.password && <p className="field-error" id="password-error" role="alert">{t(errors.password)}</p>}
-          </div>
+          )}
         </div>
+
+        {mode === "login" && (
+          <p className="mode-switch" style={{ textAlign: "right", marginTop: 4, marginBottom: 10 }}>
+            <button type="button" onClick={() => switchMode("forgot")} disabled={loading}>
+              {lang === "en" ? "Forgot password?" : "Lupa password?"}
+            </button>
+          </p>
+        )}
+
+        {notice && <p className="field-error" style={{ color: "#3d6b4d" }} role="status">{notice}</p>}
         {formError && <p className="field-error" role="alert">{formError}</p>}
+        {needsVerify && (
+          <p className="mode-switch" style={{ marginTop: 6, marginBottom: 8 }}>
+            <button type="button" onClick={resendVerification} disabled={loading}>
+              {lang === "en" ? "Resend verification email" : "Kirim ulang email verifikasi"}
+            </button>
+          </p>
+        )}
+
         <button type="submit" className="primary-button" disabled={loading}>
-          {loading ? <><LoaderCircle className="spin" size={19} /> {t("Sebentar...")}</> : register ? t("Daftar Akun") : t("Masuk")}
+          {loading ? (
+            <><LoaderCircle className="spin" size={19} /> {t("Sebentar...")}</>
+          ) : mode === "register" ? (
+            t("Daftar Akun")
+          ) : mode === "forgot" ? (
+            lang === "en" ? "Send Reset Link" : "Kirim Tautan Reset"
+          ) : (
+            t("Masuk")
+          )}
         </button>
       </form>
-      <p className="mode-switch">{register ? t("Sudah punya akun?") : t("Belum punya akun?")}{" "}
-        <button type="button" onClick={toggleMode} disabled={loading}>{register ? t("Masuk") : t("Daftar")}</button>
+
+      <p className="mode-switch">
+        {mode === "forgot" ? (
+          <button type="button" onClick={() => switchMode("login")} disabled={loading}>
+            {lang === "en" ? "Back to Sign In" : "Kembali ke Masuk"}
+          </button>
+        ) : (
+          <>
+            {mode === "register" ? t("Sudah punya akun?") : t("Belum punya akun?")}{" "}
+            <button
+              type="button"
+              onClick={() => switchMode(mode === "register" ? "login" : "register")}
+              disabled={loading}
+            >
+              {mode === "register" ? t("Masuk") : t("Daftar")}
+            </button>
+          </>
+        )}
       </p>
     </div>
   );

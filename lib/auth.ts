@@ -1,6 +1,11 @@
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { getPool } from "./db";
+import {
+  isSmtpConfigured,
+  sendResetPasswordEmail,
+  sendVerificationEmail,
+} from "./mail";
 
 function resolveSecret(): string {
   const secret = process.env.BETTER_AUTH_SECRET || process.env.AUTH_SECRET;
@@ -27,18 +32,58 @@ function resolveUseSecureCookies(): boolean {
   return process.env.NODE_ENV === "production";
 }
 
+function resolveGoogleProvider() {
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+  if (!clientId || !clientSecret) return undefined;
+  return { clientId, clientSecret };
+}
+
 function createAuth() {
   const baseUrl = process.env.BETTER_AUTH_URL?.trim();
+  const google = resolveGoogleProvider();
+  const requireEmailVerification =
+    process.env.REQUIRE_EMAIL_VERIFICATION === "true";
+
   return betterAuth({
     appName: "CloudsDays",
     database: getPool(),
     secret: resolveSecret(),
     ...(baseUrl ? { baseURL: baseUrl } : {}),
     trustedOrigins: resolveTrustedOrigins(),
+    ...(google ? { socialProviders: { google } } : {}),
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 6,
-      requireEmailVerification: false,
+      requireEmailVerification,
+      resetPasswordTokenExpiresIn: 3600,
+      async sendResetPassword({ user, url }) {
+        if (!isSmtpConfigured()) {
+          console.warn("[CloudsDays Mail] SMTP belum diatur, email reset tidak dikirim.");
+          throw new Error("Layanan email belum dikonfigurasi.");
+        }
+        await sendResetPasswordEmail({
+          to: user.email,
+          name: user.name,
+          url,
+        });
+      },
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      sendOnSignIn: true,
+      autoSignInAfterVerification: true,
+      async sendVerificationEmail({ user, url }) {
+        if (!isSmtpConfigured()) {
+          console.warn("[CloudsDays Mail] SMTP belum diatur, email verifikasi tidak dikirim.");
+          return;
+        }
+        await sendVerificationEmail({
+          to: user.email,
+          name: user.name,
+          url,
+        });
+      },
     },
     advanced: {
       useSecureCookies: resolveUseSecureCookies(),
