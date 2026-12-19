@@ -2,7 +2,13 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { SeasonContext } from "@/hooks/use-season";
-import { isSeasonPreference, resolveSeason, SEASON_STORAGE_KEY, type SeasonPreference } from "@/lib/seasons";
+import { syncPreferencesPatch } from "@/lib/cloud-sync";
+import {
+  isSeasonPreference,
+  resolveSeason,
+  SEASON_STORAGE_KEY,
+  type SeasonPreference,
+} from "@/lib/seasons";
 
 export function SeasonProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<SeasonPreference>("auto");
@@ -27,7 +33,9 @@ export function SeasonProvider({ children }: { children: ReactNode }) {
       current = (event as CustomEvent<SeasonPreference>).detail;
       apply();
     }
-    function onStorage(event: StorageEvent) { if (event.key === SEASON_STORAGE_KEY || event.key === null) read(); }
+    function onStorage(event: StorageEvent) {
+      if (event.key === SEASON_STORAGE_KEY || event.key === null) read();
+    }
     read();
     const timer = window.setInterval(apply, 60000);
     window.addEventListener("focus", apply);
@@ -44,8 +52,16 @@ export function SeasonProvider({ children }: { children: ReactNode }) {
   }, []);
 
   function setPreference(next: SeasonPreference) {
-    try { window.localStorage.setItem(SEASON_STORAGE_KEY, next); } catch { /* Tetap gunakan pilihan dalam memori. */ }
+    try {
+      window.localStorage.setItem(SEASON_STORAGE_KEY, next);
+    } catch { /* Tetap gunakan pilihan dalam memori. */ }
     window.dispatchEvent(new CustomEvent("aturharimu-season-change", { detail: next }));
+    syncPreferencesPatch({ seasonPref: next });
   }
-  return <SeasonContext.Provider value={{ season, preference, setPreference }}>{children}</SeasonContext.Provider>;
+
+  return (
+    <SeasonContext.Provider value={{ season, preference, setPreference }}>
+      {children}
+    </SeasonContext.Provider>
+  );
 }

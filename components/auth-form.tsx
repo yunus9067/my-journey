@@ -1,12 +1,12 @@
 "use client";
 
-import { useLanguage } from "@/hooks/use-language";
-
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
-import { loadDeskData, saveDeskData } from "@/lib/storage";
+import { useLanguage } from "@/hooks/use-language";
+import { authClient } from "@/lib/auth-client";
 import type { TranslationKey } from "@/lib/i18n";
+import { resetCloudSession } from "@/lib/storage";
 import { WELCOME_PENDING_KEY } from "@/lib/welcome";
 
 type Errors = { email?: TranslationKey; password?: TranslationKey };
@@ -23,7 +23,7 @@ function GoogleIcon() {
 }
 
 export function AuthForm() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const router = useRouter();
   const [register, setRegister] = useState(false);
   const [email, setEmail] = useState("");
@@ -31,29 +31,82 @@ export function AuthForm() {
   const [name, setName] = useState("");
   const [visible, setVisible] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  function mapAuthError(raw?: string) {
+    const msg = (raw ?? "").toLowerCase();
+    if (msg.includes("invalid email") || msg.includes("invalid credentials") || msg.includes("password")) {
+      return lang === "en" ? "Incorrect email or password." : "Email atau password salah, ya.";
+    }
+    if (msg.includes("already exists") || msg.includes("already registered") || msg.includes("duplicate")) {
+      return lang === "en" ? "This email is already registered. Try signing in." : "Email ini sudah terdaftar. Coba masuk, ya.";
+    }
+    return lang === "en"
+      ? "Something went wrong. Please try again."
+      : "Ada kendala saat menghubungi server. Coba lagi sebentar, ya.";
+  }
+
   function enterDashboard() {
+    resetCloudSession();
+    try {
+      sessionStorage.setItem(WELCOME_PENDING_KEY, "1");
+    } catch { /* Navigation still works without storage. */ }
+    router.replace("/dashboard");
+    router.refresh();
+  }
+
+  async function login() {
     setLoading(true);
-    try { sessionStorage.setItem(WELCOME_PENDING_KEY, "1"); } catch { /* Navigation still works without storage. */ }
-    router.push("/dashboard");
+    setFormError(null);
+    setNotice(null);
+    try {
+      const result = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+      });
+      if (result.error) {
+        setFormError(mapAuthError(result.error.message));
+        setLoading(false);
+        return;
+      }
+      enterDashboard();
+    } catch {
+      setFormError(mapAuthError());
+      setLoading(false);
+    }
   }
 
-  function login() {
-    // TODO: Supabase Auth
-    enterDashboard();
-  }
-
-  function registerAccount() {
-    // TODO: Supabase Auth
-    const data = loadDeskData(new Date());
-    saveDeskData({ ...data, nickname: name.trim() || "Teman", nicknameIsDefault: !name.trim() });
-    enterDashboard();
+  async function registerAccount() {
+    setLoading(true);
+    setFormError(null);
+    setNotice(null);
+    try {
+      const result = await authClient.signUp.email({
+        email: email.trim(),
+        password,
+        name: name.trim() || "Teman",
+      });
+      if (result.error) {
+        setFormError(mapAuthError(result.error.message));
+        setLoading(false);
+        return;
+      }
+      enterDashboard();
+    } catch {
+      setFormError(mapAuthError());
+      setLoading(false);
+    }
   }
 
   function signInWithGoogle() {
-    // TODO: Supabase Auth
-    enterDashboard();
+    setFormError(null);
+    setNotice(
+      lang === "en"
+        ? "Google sign-in is coming soon. Please continue with email for now."
+        : "Login Google segera hadir. Untuk sementara masuk dengan email, ya.",
+    );
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -64,14 +117,18 @@ export function AuthForm() {
     }
     if (password.length < 6) nextErrors.password = "Password minimal 6 karakter, ya.";
     setErrors(nextErrors);
+    setFormError(null);
+    setNotice(null);
     if (Object.keys(nextErrors).length) return;
-    if (register) registerAccount();
-    else login();
+    if (register) void registerAccount();
+    else void login();
   }
 
   function toggleMode() {
     setRegister(!register);
     setErrors({});
+    setFormError(null);
+    setNotice(null);
     setVisible(false);
   }
 
@@ -80,6 +137,7 @@ export function AuthForm() {
       <button className="google-button" type="button" onClick={signInWithGoogle} disabled={loading}>
         <GoogleIcon /> {t("Lanjut dengan Google")}
       </button>
+      {notice && <p className="field-error" role="status">{notice}</p>}
       <div className="divider"><span className="desktop-divider">{t("atau masuk dengan email")}</span><span className="mobile-divider">{t("atau")}</span></div>
       <form onSubmit={handleSubmit} noValidate>
         <div className="form-fields" key={register ? "register" : "login"}>
@@ -105,6 +163,7 @@ export function AuthForm() {
             {errors.password && <p className="field-error" id="password-error" role="alert">{t(errors.password)}</p>}
           </div>
         </div>
+        {formError && <p className="field-error" role="alert">{formError}</p>}
         <button type="submit" className="primary-button" disabled={loading}>
           {loading ? <><LoaderCircle className="spin" size={19} /> {t("Sebentar...")}</> : register ? t("Daftar Akun") : t("Masuk")}
         </button>
