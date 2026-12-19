@@ -1,5 +1,22 @@
 import nodemailer, { type Transporter } from "nodemailer";
 
+const COOLDOWN_MS = 60_000;
+const lastSent = new Map<string, number>();
+
+function canSendNow(kind: "verify" | "reset", email: string): boolean {
+  const now = Date.now();
+  if (lastSent.size > 1000) {
+    for (const [k, ts] of lastSent) {
+      if (now - ts > COOLDOWN_MS) lastSent.delete(k);
+    }
+  }
+  const key = `${kind}:${email.trim().toLowerCase()}`;
+  const prev = lastSent.get(key) ?? 0;
+  if (now - prev < COOLDOWN_MS) return false;
+  lastSent.set(key, now);
+  return true;
+}
+
 const globalMail = globalThis as typeof globalThis & {
   cloudsDaysMailer?: Transporter;
 };
@@ -96,6 +113,11 @@ export async function sendVerificationEmail(params: {
   name: string;
   url: string;
 }) {
+  if (!canSendNow("verify", params.to)) {
+    console.warn("[CloudsDays Mail] Skip verifikasi (jeda 60 detik).");
+    return;
+  }
+
   const html = renderEmailLayout({
     name: params.name,
     heading: "Verifikasi email CloudsDays kamu",
@@ -119,6 +141,11 @@ export async function sendResetPasswordEmail(params: {
   name: string;
   url: string;
 }) {
+  if (!canSendNow("reset", params.to)) {
+    console.warn("[CloudsDays Mail] Skip reset password (jeda 60 detik).");
+    return;
+  }
+
   const html = renderEmailLayout({
     name: params.name,
     heading: "Reset password CloudsDays",

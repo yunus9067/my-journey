@@ -71,7 +71,7 @@ function createAuth() {
     },
     emailVerification: {
       sendOnSignUp: true,
-      sendOnSignIn: true,
+      sendOnSignIn: false,
       autoSignInAfterVerification: true,
       async sendVerificationEmail({ user, url }) {
         if (!isSmtpConfigured()) {
