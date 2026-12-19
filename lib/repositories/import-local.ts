@@ -2,9 +2,9 @@ import { z } from "zod";
 import { getPool } from "../db";
 import {
   dateSchema, taskSchema, scheduleSchema, noteSchema, markerSchema, focusTimerSchema,
-  preferencesSchema, userIdSchema,
+  preferencesSchema, userIdSchema, focusSessionSchema,
 } from "../validation";
-import { tasks, schedules, notes, markers, focusTimer, preferences } from "./index";
+import { tasks, schedules, notes, markers, focusTimer, focusSessions, preferences } from "./index";
 
 const legacySchedule = scheduleSchema.omit({ startTime: true, endTime: true }).extend({
   startTime: z.string().optional(), endTime: z.string().optional(), time: z.string().optional(),
@@ -20,6 +20,7 @@ const snapshotSchema = z.object({
   lang: preferencesSchema.shape.lang.optional(),
   showCommemorations: z.boolean().optional(),
   focusTimer: focusTimerSchema.optional(),
+  focusSessions: z.array(focusSessionSchema).optional(),
 });
 
 function endAfterHour(start: string) {
@@ -61,6 +62,7 @@ export async function importLocal(userId: string, snapshot: unknown) {
       theme: data.desk.theme ?? "light", showCommemorations: data.showCommemorations ?? true,
     }, client);
     if (data.focusTimer) await focusTimer.insertIfMissing(user, data.focusTimer, client);
+    for (const item of data.focusSessions ?? []) await focusSessions.insertIfMissing(user, item, client);
     await client.query("COMMIT");
     return { imported: true };
   } catch (error) {

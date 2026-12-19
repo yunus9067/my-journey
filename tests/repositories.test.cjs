@@ -11,6 +11,8 @@ require.extensions[".ts"] = (module, filename) => {
 };
 const { tasks, markers, preferences, focusTimer } = require("../lib/repositories/index.ts");
 const { dateSchema, focusTimerSchema } = require("../lib/validation.ts");
+const { importLocal } = require("../lib/repositories/import-local.ts");
+const dbModule = require("../lib/db.ts");
 
 function recorder(rows = []) {
   const calls = [];
@@ -38,4 +40,40 @@ test("penanda dan preferensi menggunakan kunci masing-masing", async () => {
   assert.deepEqual(db.calls[1].values, ["user-a", "en"]);
   await focusTimer.remove("user-a", db);
   assert.deepEqual(db.calls[2].values, ["user-a"]);
+});
+
+test("impor menyimpan timer dan riwayat terpisah, lalu melewati impor ulang", async () => {
+  const calls = [];
+  let claimed = false;
+  let releases = 0;
+  const client = {
+    async query(sql, values) {
+      calls.push({ sql, values });
+      if (sql.startsWith("INSERT INTO local_imports")) {
+        const rowCount = claimed ? 0 : 1;
+        claimed = true;
+        return { rows: [], rowCount };
+      }
+      return { rows: [], rowCount: 0 };
+    },
+    release() { releases++; },
+  };
+  const original = dbModule.getPool;
+  dbModule.getPool = () => ({ connect: async () => client });
+  try {
+    const snapshot = {
+      desk: { tasks: [], schedules: [] },
+      focusTimer: { status: "paused", durationSeconds: 1500, remainingSeconds: 60, endTime: null },
+      focusSessions: [{ id: "session-1", startedAt: "2026-12-20T08:00:00Z", durationSeconds: 1500 }],
+    };
+    assert.deepEqual(await importLocal("user-a", snapshot), { imported: true });
+    assert.ok(calls.some(c => c.sql.startsWith("INSERT INTO focus_timer_state")));
+    assert.ok(calls.some(c => c.sql.startsWith("INSERT INTO focus_sessions")));
+    const before = calls.length;
+    assert.deepEqual(await importLocal("user-a", snapshot), { imported: false });
+    assert.equal(calls.length - before, 3);
+    assert.equal(releases, 2);
+  } finally {
+    dbModule.getPool = original;
+  }
 });

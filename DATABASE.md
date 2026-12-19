@@ -43,14 +43,17 @@ Streak tetap dihitung dari checklist dan penanda tanggal. Status timer aktif dis
 
 `importLocal(userId, snapshot)` dari `lib/repositories/import-local` menerima objek berikut dari lapisan pemanggil.
 
-``ts
+```ts
 {
   desk: parsedDeskData, // isi JSON dari aturharimu-desk-v1
   seasonPref: "auto",  // nilai aturharimu_season_pref
   lang: "id",          // nilai cloudsdays_lang
   showCommemorations: true,
   focusTimer: parsedFocusTimer, // opsional
+  focusSessions: parsedFocusSessions, // opsional, riwayat sesi dengan id dan startedAt
 }
 ``
 
 Impor dilakukan dalam satu transaksi dan ditandai per pengguna di `local_imports`. Pemanggilan ulang mengembalikan `{ imported: false }`. Baris yang sudah ada tidak ditimpa. Fungsi ini tidak mengubah penyimpanan browser.
+
+`focusTimer` masuk ke `focus_timer_state` sebagai status timer saat ini. Riwayat sesi yang tersedia dikirim melalui `focusSessions` ke `focus_sessions`, dengan `id`, `startedAt`, `durationSeconds`, dan `endedAt` opsional. Status timer saja tidak cukup untuk merekonstruksi riwayat sesi, sehingga impor tidak membuat sesi sintetis. Penanda `local_imports` ikut dibatalkan jika transaksi gagal.
