@@ -1,5 +1,5 @@
-import { JourneyPlaceholder } from "@/components/dashboard/journey-placeholder";
+import { JourneyShell } from "@/components/journey/journey-shell";
 
 export default function JourneyPage() {
-  return <JourneyPlaceholder />;
+  return <JourneyShell />;
 }

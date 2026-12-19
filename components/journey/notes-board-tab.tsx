@@ -1,0 +1,39 @@
+"use client";
+
+import { useState } from "react";
+import { Pin, Plus, Search } from "lucide-react";
+import type { JournalNote, NoteCategory } from "@/lib/types";
+import { NoteEditorModal } from "./note-editor-modal";
+
+export function NotesBoardTab({ notes, date }: { notes: JournalNote[]; date: string }) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<NoteCategory | "Semua">("Semua");
+  const [editing, setEditing] = useState<JournalNote | "new" | null>(null);
+  const [saved, setSaved] = useState(false);
+  const filtered = notes.filter(note => (category === "Semua" || note.category === category) &&
+    (note.title + " " + note.content).toLocaleLowerCase("id").includes(query.toLocaleLowerCase("id")));
+  return (
+    <section className="journey-board">
+      <div className="board-heading"><h2>Catatan</h2><button className="desk-primary" type="button" onClick={() => { setSaved(false); setEditing("new"); }}><Plus size={16} /> Catatan Baru</button></div>
+      <label className="note-search"><Search size={17} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari catatan..." aria-label="Cari catatan" /></label>
+      <div className="filter-chips">
+        {(["Semua", "Belajar", "Pribadi", "Ide", "Penting"] as const).map(value => <button key={value} type="button" className="journey-pill"
+          aria-pressed={category === value} onClick={() => setCategory(value)}>{value}</button>)}
+      </div>
+      {saved && <p role="status" className="save-feedback">Tersimpan</p>}
+      <div className="notes-board">
+        {filtered.map(note => <button type="button" className={"journal-note color-" + note.color} key={note.id} onClick={() => { setSaved(false); setEditing(note); }}>
+          <span className="note-card-heading"><span className="note-category">{note.category}</span>{note.pinnedToDesk && <Pin size={14} aria-label="Disematkan" />}</span>
+          <strong>{note.title}</strong><span className="note-excerpt">{note.content}</span>
+        </button>)}
+        {filtered.length < 3 && category === "Semua" && !query.trim() &&
+          <button type="button" className="journal-note note-placeholder" onClick={() => { setSaved(false); setEditing("new"); }}>
+            <Plus size={18} /> Tambah catatan baru
+          </button>}
+      </div>
+      {!filtered.length && <p className="journey-muted">Belum ada catatan yang cocok.</p>}
+      {editing && <NoteEditorModal date={date} note={editing === "new" ? undefined : editing} onClose={() => setEditing(null)}
+        onSaved={() => { setEditing(null); setSaved(true); }} />}
+    </section>
+  );
+}

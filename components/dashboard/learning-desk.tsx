@@ -5,6 +5,7 @@ import { Plus, Sparkles } from "lucide-react";
 import { useDesk } from "@/lib/use-desk";
 import { localDate } from "@/lib/mock-data";
 import type { QuickItem } from "@/lib/types";
+import { addTask, newId, saveSchedule, updateDeskNote } from "@/lib/journal-actions";
 import { DeskHeader } from "./desk-header";
 import { DeskLampToggle } from "./desk-lamp-toggle";
 import { FocusCoffeeTimer } from "./focus-coffee-timer";
@@ -22,7 +23,7 @@ function greeting(hour: number) {
 }
 
 export function LearningDesk() {
-  const { data, now, updateData } = useDesk();
+  const { data, now, updateData, streakStats } = useDesk();
   const [adding, setAdding] = useState(false);
   const theme = data?.theme ?? "light";
   const today = now ? localDate(now) : "";
@@ -35,12 +36,14 @@ export function LearningDesk() {
 
   function addItem(item: QuickItem) {
     if (!data || !now) return;
-    const id = globalThis.crypto?.randomUUID?.() ?? String(Date.now()) + Math.random().toString(36).slice(2);
+    const id = newId();
     const date = localDate(now);
     if (item.kind === "task") {
-      updateData({ tasks: [...data.tasks, { id, title: item.title, date, done: false, color: item.color }] });
+      addTask(date, item.title);
     } else {
-      updateData({ schedules: [...data.schedules, { id, title: item.title, date, time: item.time, color: item.color }] });
+      const [hour, minute] = item.time.split(":").map(Number);
+      const endTime = String(Math.min(23, hour + 1)).padStart(2, "0") + ":" + String(hour >= 23 ? 59 : minute).padStart(2, "0");
+      saveSchedule({ id, title: item.title, date, startTime: item.time, endTime, color: item.color });
     }
     setAdding(false);
   }
@@ -60,8 +63,8 @@ export function LearningDesk() {
             <FocusCoffeeTimer />
             <JourneyBookCover year={now?.getFullYear() ?? null} />
             <NearestScheduleCard schedules={data?.schedules ?? []} now={now} />
-            <QuickStickyNote note={data?.note ?? ""} onChange={note => updateData({ note })} />
-            <StreakCard streak={data?.streak ?? 5} />
+            <QuickStickyNote note={data?.notes.find(note => note.pinnedToDesk)?.content ?? ""} onChange={updateDeskNote} />
+            <StreakCard streak={streakStats.currentStreak} weekActiveDays={streakStats.weekActiveDays} />
           </div>
         </section>
         <div className="desk-add-wrap">

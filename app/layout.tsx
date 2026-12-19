@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { APP_NAME } from "@/config/constants";
 import "./globals.css";
 import "./desk.css";
+import "./journey.css";
 
 const jakarta = localFont({
   src: [

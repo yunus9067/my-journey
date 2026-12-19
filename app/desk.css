@@ -184,6 +184,9 @@
   display: block; width: 100%; text-align: left; color: inherit; font-size: 13px; line-height: 1.5;
   background: transparent; border: 0; padding: 5px 0 0; overflow-wrap: anywhere;
 }
+.desk-main .note-edit-button {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
 .desk-note textarea {
   min-height: 65px; resize: none; border: 1px dashed var(--desk-note-line);
   border-radius: 7px; padding: 6px 8px;
@@ -203,11 +206,12 @@
 
 .desk-dialog {
   color: var(--ink); background: var(--surface); border: 1px solid var(--line);
-  border-radius: 24px; padding: 0; width: min(420px, calc(100% - 32px)); max-height: calc(100% - 40px);
+  border-radius: 24px; padding: 0; width: min(420px, calc(100% - 32px)); max-height: 90dvh;
+  overflow-x: hidden; overflow-y: auto;
   box-shadow: 0 15px 50px rgb(0 0 0 / 18%);
 }
 .desk-dialog::backdrop { background: rgb(32 29 24 / 43%); }
-.dialog-content { padding: 22px; }
+.dialog-content { padding: clamp(16px, 5vw, 22px); min-width: 0; }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .dialog-heading h2 { font-size: 20px; font-weight: 800; letter-spacing: -.7px; }
 .dialog-description { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
@@ -216,15 +220,25 @@
 .choice-button[aria-pressed="true"], .color-choice[aria-pressed="true"] { outline: 2px solid var(--sage); outline-offset: 1px; }
 .timer-display { font-size: 42px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; margin: 17px 0; }
 .dialog-actions { justify-content: center; }
-.quick-form { display: grid; gap: 14px; }
-.quick-form label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; }
-.quick-form input {
+.quick-form { display: grid; gap: 14px; min-width: 0; }
+.quick-form label { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 700; }
+.quick-form input:not([type="checkbox"]):not([type="radio"]) {
   width: 100%; min-width: 0; height: 42px; padding: 0 11px; border: 1px solid var(--line);
   border-radius: 11px; color: var(--ink); background: var(--desk-card);
 }
-.color-options { border: 0; padding: 0; margin: 0; }
+.quick-form .pin-checkbox { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%; cursor: pointer; user-select: none; }
+.quick-form .pin-checkbox input[type="checkbox"] { width: 16px; height: 16px; margin: 0; padding: 0; flex: none; accent-color: var(--sage-deep); }
+.color-options { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 .color-options legend { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
 .color-choice { border: 1px solid var(--line); color: var(--ink); padding: 6px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+.color-choice { display: inline-flex; align-items: center; gap: 6px; }
+.color-swatch { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgb(90 75 55 / 30%); flex: none; }
+.color-swatch.color-yellow { background: #d9aa42; }
+.color-swatch.color-sage { background: #789671; }
+.color-swatch.color-peach { background: #d38d68; }
+.color-swatch.color-lavender { background: #a48ac5; }
+.note-editor-form .dialog-actions { justify-content: flex-end; align-items: center; }
+.note-editor-form .dialog-actions .delete-note { margin-right: auto; }
 .color-sage { background: var(--sage-light); }
 .color-peach { background: var(--peach); }
 .color-lavender { background: var(--lavender); }
