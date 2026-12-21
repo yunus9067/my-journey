@@ -13,7 +13,7 @@ export const SEASONS: Record<SeasonId, { name: string; range: string; symbol: st
   winter: { name: "Winter", range: "Des–Feb", symbol: "snowflake" },
   spring: { name: "Spring", range: "Mar–Mei", symbol: "flower" },
   summer: { name: "Summer", range: "Jun–Agu", symbol: "sun" },
-  fall: { name: "Fall", range: "Sep–Nov", symbol: "leaf" },
+  fall: { name: "Autumn", range: "Sep–Nov", symbol: "leaf" },
 };
 
 export function seasonLabel(season: SeasonId, lang: Language) {

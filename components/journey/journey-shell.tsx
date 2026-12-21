@@ -22,6 +22,9 @@ import { SeasonalDecor } from "@/components/SeasonalDecor";
 import { useSeason } from "@/hooks/use-season";
 import { LanguageToggle } from "@/components/language-toggle";
 import { displayNickname } from "@/lib/i18n";
+import { authClient } from "@/lib/auth-client";
+import { UserAvatar } from "@/components/user-avatar";
+import { DeskCustomizationButton } from "@/components/desk-customization-dialog";
 
 const tabs = [
   { id: "hari-ini", label: "Hari Ini", icon: CalendarDays },
@@ -37,9 +40,10 @@ function readTab(): JourneyTab {
 
 export function JourneyShell() {
   const { t, lang } = useLanguage();
+  const { data: authSession } = authClient.useSession();
   const { season } = useSeason();
   const { data, now, updateData, streakStats } = useDesk();
-  const nickname = displayNickname(lang, data?.nickname, data?.nicknameIsDefault);
+  const nickname = displayNickname(lang, authSession?.user.name || data?.nickname, data?.nicknameIsDefault);
   const [tab, setTab] = useState<JourneyTab>("hari-ini");
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [month, setMonth] = useState<string | null>(null);
@@ -131,6 +135,7 @@ export function JourneyShell() {
             <Link className="journey-pill back-desk" href="/dashboard" aria-label={t("Kembali ke Meja Belajar")}><ArrowLeft size={16} /><span>{t("Meja Belajar")}</span><span className="short-back">{t("Meja")}</span></Link>
             <Link className="brand-link journey-brand" href="/dashboard"><BrandLogo /></Link>
             <SeasonPicker className="journey-season-picker" />
+            <DeskCustomizationButton compact />
           </div>
           <strong className="mobile-month">{activeMonth ? formatDate(activeMonth, { month: "short", year: "numeric" }, lang) : "Journey"}</strong>
           <div className="journey-header-actions">
@@ -138,8 +143,10 @@ export function JourneyShell() {
             <button className="journey-pill today-link" type="button" onClick={goToday}><CalendarDays size={16} /> {t("Hari Ini")}</button>
             <button className="journey-icon" type="button" aria-label={data?.theme === "dark" ? t("Aktifkan tema siang") : t("Aktifkan tema malam")}
               onClick={() => updateData({ theme: data?.theme === "dark" ? "light" : "dark" })}>{data?.theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button>
-            <span className="avatar" aria-hidden="true">{nickname.charAt(0).toUpperCase()}</span>
-            <span className="header-name">{nickname}</span>
+            <Link href="/settings" className="inline-flex items-center gap-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage" aria-label={t("Pengaturan akun")} title={t("Pengaturan akun")}>
+              <UserAvatar name={nickname} image={authSession?.user.image} size="sm" className="avatar" />
+              <span className="header-name">{nickname}</span>
+            </Link>
           </div>
         </div>
       </header>

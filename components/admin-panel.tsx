@@ -45,6 +45,9 @@ export function AdminPanel({ adminEmail, initialData }: AdminPanelProps) {
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<AdminUserRow | null>(null);
+  const [emailTarget, setEmailTarget] = useState<AdminUserRow | null>(null);
+  const [emailValue, setEmailValue] = useState("");
+  const [manualVerified, setManualVerified] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "ok" | "error";
     text: string;
@@ -168,6 +171,41 @@ export function AdminPanel({ adminEmail, initialData }: AdminPanelProps) {
     } finally {
       setBusyId(null);
     }
+  }
+
+  async function handleForceLogout(user: AdminUserRow) {
+    if (user.email.trim().toLowerCase() === normalizedAdminEmail) return;
+    if (!window.confirm(`Paksa logout semua sesi ${user.email}?`)) return;
+    setBusyId(user.id); setFeedback(null);
+    try {
+      const res = await fetch(`/api/admin/users/${encodeURIComponent(user.id)}/logout`, { method: "POST" });
+      const payload = await res.json().catch(() => ({})) as { error?: string; revokedSessions?: number };
+      if (!res.ok) throw new Error(payload.error || "Gagal mengakhiri sesi pengguna.");
+      setFeedback({ type: "ok", text: `${payload.revokedSessions ?? 0} sesi milik ${user.email} diakhiri.` });
+      await loadUsers(query, status);
+    } catch (error) {
+      setFeedback({ type: "error", text: error instanceof Error ? error.message : "Gagal mengakhiri sesi pengguna." });
+    } finally { setBusyId(null); }
+  }
+
+  async function handleAdminEmailChange(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!emailTarget) return;
+    const target = emailTarget;
+    setBusyId(target.id); setFeedback(null);
+    try {
+      const res = await fetch(`/api/admin/users/${encodeURIComponent(target.id)}/email`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: emailValue, manualVerified }),
+      });
+      const payload = await res.json().catch(() => ({})) as { error?: string; warning?: string };
+      if (!res.ok) throw new Error(payload.error || "Gagal mengganti email.");
+      setEmailTarget(null); setEmailValue(""); setManualVerified(false);
+      setFeedback({ type: payload.warning ? "error" : "ok", text: payload.warning || `Email akun ${target.name || target.id} diperbarui. Sesi lama sudah dikeluarkan${manualVerified ? "; email ditandai terverifikasi secara manual" : "; tautan verifikasi dikirim"}.` });
+      await loadUsers(query, status);
+    } catch (error) {
+      setFeedback({ type: "error", text: error instanceof Error ? error.message : "Gagal mengganti email." });
+    } finally { setBusyId(null); }
   }
 
   const normalizedAdminEmail = adminEmail.trim().toLowerCase();
@@ -368,6 +406,18 @@ export function AdminPanel({ adminEmail, initialData }: AdminPanelProps) {
                           <div className="inline-flex items-center justify-end gap-2">
                             <button
                               type="button"
+                              disabled={isBusy || isSelf || user.activeSessions === 0}
+                              onClick={() => void handleForceLogout(user)}
+                              className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40"
+                            >Paksa Logout</button>
+                            <button
+                              type="button"
+                              disabled={isBusy || isSelf || user.isAdmin || user.providers.includes("google")}
+                              onClick={() => { setEmailTarget(user); setEmailValue(user.email); setManualVerified(false); }}
+                              className="rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs font-medium text-ink transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
+                            >Ganti Email</button>
+                            <button
+                              type="button"
                               disabled={isBusy || (isSelf && user.emailVerified)}
                               onClick={() => void handleToggleVerified(user)}
                               className="rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs font-medium text-ink transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
@@ -438,6 +488,17 @@ export function AdminPanel({ adminEmail, initialData }: AdminPanelProps) {
               </button>
             </div>
           </div>
+        </div>
+      ) : null}
+      {emailTarget ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4" role="dialog" aria-modal="true" aria-labelledby="admin-email-title" onClick={(event) => { if (event.target === event.currentTarget) setEmailTarget(null); }}>
+          <form onSubmit={handleAdminEmailChange} className="w-full max-w-lg space-y-4 rounded-2xl border border-line bg-surface p-6 shadow-xl">
+            <div><h2 id="admin-email-title" className="text-lg font-semibold text-ink">Ganti email pengguna</h2><p className="mt-2 text-sm text-muted">Perubahan ini akan mengeluarkan semua sesi pengguna. Email akun Google dan akun admin dilindungi. Email baru default-nya belum terverifikasi.</p></div>
+            <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Pastikan alamat benar. Pengguna tidak dapat masuk sampai verifikasi email baru selesai, kecuali kamu secara eksplisit mengonfirmasi verifikasi manual.</p>
+            <label className="block space-y-1.5 text-sm font-medium text-ink">Email baru<input type="email" required value={emailValue} onChange={(event) => setEmailValue(event.target.value)} className="w-full rounded-xl border border-line bg-paper px-3 py-2 outline-none focus:border-sage" /></label>
+            <label className="flex items-start gap-2.5 text-sm text-ink"><input type="checkbox" checked={manualVerified} onChange={(event) => setManualVerified(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-sage" /><span>Saya sudah memverifikasi kepemilikan email baru secara manual. Tandai email sebagai terverifikasi.</span></label>
+            <div className="flex justify-end gap-2"><button type="button" disabled={busyId === emailTarget.id} onClick={() => setEmailTarget(null)} className="rounded-xl border border-line bg-paper px-4 py-2 text-sm font-medium">Batal</button><button type="submit" disabled={busyId === emailTarget.id} className="rounded-xl bg-sage px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busyId === emailTarget.id ? "Menyimpan..." : "Konfirmasi ganti email"}</button></div>
+          </form>
         </div>
       ) : null}
     </main>

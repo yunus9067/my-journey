@@ -1,10 +1,12 @@
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { getPool } from "./db";
 import {
   isSmtpConfigured,
   sendResetPasswordEmail,
   sendVerificationEmail,
+  sendChangeEmailConfirmationEmail,
 } from "./mail";
 
 function resolveSecret(): string {
@@ -84,6 +86,32 @@ function createAuth() {
           url,
         });
       },
+    },
+    user: {
+      changeEmail: {
+        enabled: true,
+        updateEmailWithoutVerification: false,
+        async sendChangeEmailConfirmation({ user, newEmail, url }) {
+          await sendChangeEmailConfirmationEmail({ to: user.email, name: user.name, newEmail, url });
+        },
+      },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/change-email") return;
+        const session = await getSessionFromCtx(ctx);
+        if (!session?.user.id) return;
+        const accounts = await getPool().query<{ providerId: string }>(
+          `SELECT DISTINCT "providerId" FROM "account" WHERE "userId" = $1`,
+          [session.user.id],
+        );
+        const providers = new Set(accounts.rows.map((row) => row.providerId));
+        if (providers.has("google") && !providers.has("credential")) {
+          throw APIError.fromStatus("FORBIDDEN", {
+            message: "Email akun Google dikelola oleh Google. Hubungkan metode email terlebih dahulu.",
+          });
+        }
+      }),
     },
     advanced: {
       useSecureCookies: resolveUseSecureCookies(),

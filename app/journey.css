@@ -256,7 +256,9 @@
 .legend-highlight { width: 12px; height: 9px; border-radius: 3px; }
 
 .day-detail { display: flex; flex-direction: column; gap: clamp(8px, min(1.2vw, 1.8vh), 18px); }
-.journey-streak-badge { border-radius: 999px; background: var(--peach); padding: 4px 8px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.journey-streak-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; color: #624b82; background: #f0e7ff; border: 1px solid #dfd0f4; padding: 4px 8px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.journey-streak-badge .streak-mascot-sm { width: 15px; height: 18px; }
+.desk-root[data-theme="dark"] .journey-streak-badge { color: #eadcff; background: #453b50; border-color: #655374; }
 .marker-bar, .marker-group { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 .marker-group, .marker-star { border: 1px solid var(--journal-rule); border-radius: 9px; padding: 4px 6px; }
 .marker-group > span { font-size: 11px; color: var(--muted); font-weight: 700; }
@@ -355,6 +357,58 @@
 }
 .quick-form textarea { resize: vertical; min-height: 80px; }
 .quick-form.note-editor-form textarea { resize: none; }
+
+/* Notebook-like inputs use a soft seasonal focus instead of the browser's hard outline. */
+.journey-root .inline-add {
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 38px;
+  margin-top: 8px; padding: 3px 5px 3px 8px; border: 1px dashed var(--journal-rule);
+  border-radius: 10px; color: var(--muted); background: transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.journey-root .inline-add:hover { background: color-mix(in srgb, var(--season-accent-soft, var(--sage-light)) 32%, transparent); }
+.journey-root .inline-add:focus-within {
+  border-color: color-mix(in srgb, var(--season-accent, var(--sage-deep)) 62%, var(--journal-rule));
+  background: color-mix(in srgb, var(--season-accent-soft, var(--sage-light)) 22%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--season-accent, var(--sage-deep)) 18%, transparent);
+}
+.journey-root .inline-add-plus { flex: none; color: color-mix(in srgb, var(--muted) 72%, var(--season-accent, var(--sage-deep))); transition: color 150ms ease; }
+.journey-root .inline-add:hover .inline-add-plus,
+.journey-root .inline-add:focus-within .inline-add-plus { color: var(--season-accent, var(--sage-deep)); }
+.journey-root .inline-add input {
+  flex: 1; min-width: 0; width: 100%; min-height: 30px; padding: 2px 0;
+  border: 0; outline: none; background: transparent; color: var(--ink); font-size: 14px;
+}
+.journey-root .inline-add input:focus,
+.journey-root .inline-add input:focus-visible { outline: none; box-shadow: none; }
+.journey-root .inline-add input::placeholder { color: var(--muted); opacity: .78; }
+.inline-add-submit {
+  display: inline-flex; flex: none; align-items: center; gap: 4px; min-height: 26px;
+  padding: 0 8px; border: 1px solid color-mix(in srgb, var(--season-accent, var(--sage-deep)) 20%, var(--journal-rule));
+  border-radius: 999px; background: color-mix(in srgb, var(--season-accent-soft, var(--sage-light)) 58%, var(--journal-paper));
+  color: var(--ink); font-size: 11px; font-weight: 700;
+}
+.inline-add-submit:hover { background: var(--season-accent-soft, var(--sage-light)); }
+.inline-add-submit:focus-visible { outline: 2px solid color-mix(in srgb, var(--season-accent, var(--sage-deep)) 62%, transparent); outline-offset: 2px; }
+.journey-root .note-search { transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
+.journey-root .note-search:focus-within {
+  border-color: color-mix(in srgb, var(--season-accent, var(--sage-deep)) 62%, var(--journal-rule));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--season-accent, var(--sage-deep)) 16%, transparent);
+}
+.journey-root .note-search input:focus,
+.journey-root .note-search input:focus-visible { outline: none; box-shadow: none; }
+.journey-root .quick-form input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+.journey-root .quick-form textarea:focus-visible,
+.journey-root .quick-form select:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--season-accent, var(--sage-deep)) 68%, transparent);
+  outline-offset: 2px;
+}
+.journey-root .desk-note textarea:focus-visible { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--season-accent, var(--sage-deep)) 17%, transparent); }
+@media (max-width: 1023px) {
+  .journey-root .inline-add input, .journey-root .note-search input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-root .inline-add, .journey-root .inline-add-plus, .inline-add-submit, .journey-root .note-search { transition: none; }
+}
 
 @media (min-width: 1280px) {
   .journey-workspace, .journey-header-inner { max-width: 1152px; }

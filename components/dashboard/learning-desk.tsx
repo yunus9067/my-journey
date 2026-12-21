@@ -19,6 +19,8 @@ import { QuickAddModal } from "./quick-add-modal";
 import { useSeason } from "@/hooks/use-season";
 import { SeasonalDecor } from "@/components/SeasonalDecor";
 import { SeasonPicker } from "@/components/season-picker";
+import { WeeklyStatsDialog } from "./weekly-stats-dialog";
+import { DeskCustomizationButton } from "@/components/desk-customization-dialog";
 import { localeForLanguage, remainingLabel, type TranslationKey } from "@/lib/i18n";
 
 function greeting(hour: number): TranslationKey {
@@ -68,7 +70,7 @@ export function LearningDesk() {
         <div className="desk-frame">
         <SeasonalDecor season={season} variant="desk" />
         <section className="desk-surface" aria-label={t("Meja Belajar")}>
-          <div className="desk-title-row"><h2 className="desk-surface-title">{t("Meja Belajar")}</h2><SeasonPicker /></div>
+          <div className="desk-title-row"><h2 className="desk-surface-title">{t("Meja Belajar")}</h2><SeasonPicker /><DeskCustomizationButton /></div>
           <div className="desk-grid">
             <DeskLampToggle theme={theme} onToggle={toggleTheme} />
             <FocusCoffeeTimer />
@@ -80,6 +82,7 @@ export function LearningDesk() {
         </section>
         </div>
         <div className="desk-add-wrap">
+          <WeeklyStatsDialog />
           <button className="desk-add-button" type="button" onClick={() => setAdding("task")} disabled={!data}><Plus size={18} /> {t("Tambah")}</button>
         </div>
       </main>

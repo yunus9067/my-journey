@@ -1,0 +1,11 @@
+export const DESK_SEASON_MODES = ["auto", "spring", "summer", "autumn", "winter"] as const;
+export type DeskSeasonMode = typeof DESK_SEASON_MODES[number];
+export const BOOK_COLORS = ["slate", "sage", "lavender", "dusty-rose", "terracotta", "sand"] as const;
+export type BookColor = typeof BOOK_COLORS[number];
+export const BOOK_STICKERS = ["cloud", "flame", "star", "coffee", "flower", "snow", "moon", "book", "leaf", "ribbon"] as const;
+export type BookStickerId = typeof BOOK_STICKERS[number];
+export const BOOK_STICKER_SLOTS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
+export type BookStickerSlot = typeof BOOK_STICKER_SLOTS[number];
+export type BookSticker = { id: BookStickerId; slot: BookStickerSlot };
+export type DeskPreferences = { seasonMode: DeskSeasonMode; bookColor: BookColor; bookStickers: BookSticker[] };
+export const DEFAULT_DESK_PREFERENCES: DeskPreferences = { seasonMode: "auto", bookColor: "slate", bookStickers: [] };

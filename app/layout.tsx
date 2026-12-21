@@ -4,6 +4,7 @@ import { APP_NAME } from "@/config/constants";
 import { seasonBootstrap } from "@/lib/seasons";
 import { SeasonProvider } from "@/components/season-provider";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { DeskCustomizationProvider } from "@/components/desk-customization-provider";
 import "./globals.css";
 import "./desk.css";
 import "./journey.css";
@@ -35,5 +36,5 @@ export const viewport: Viewport = { viewportFit: "cover", themeColor: "#FAF9F6" 
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="id" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: seasonBootstrap }} /></head>
-    <body className={jakarta.className}><LanguageProvider><SeasonProvider>{children}</SeasonProvider></LanguageProvider></body></html>;
+    <body className={jakarta.className}><LanguageProvider><SeasonProvider><DeskCustomizationProvider>{children}</DeskCustomizationProvider></SeasonProvider></LanguageProvider></body></html>;
 }

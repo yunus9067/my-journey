@@ -136,6 +136,35 @@ export async function sendVerificationEmail(params: {
   });
 }
 
+export async function sendChangeEmailConfirmationEmail(params: {
+  to: string;
+  name: string;
+  newEmail: string;
+  url: string;
+}) {
+  if (!canSendNow("verify", params.to)) {
+    console.warn("[CloudsDays Mail] Skip konfirmasi ganti email (jeda 60 detik).");
+    return;
+  }
+
+  const html = renderEmailLayout({
+    name: params.name,
+    heading: "Konfirmasi perubahan email CloudsDays",
+    body: `Ada permintaan untuk mengganti email akunmu menjadi ${params.newEmail}. Konfirmasi perubahan ini lewat tautan berikut. Jika bukan kamu yang meminta, abaikan email ini.`,
+    buttonLabel: "Konfirmasi Perubahan Email",
+    url: params.url,
+    footnote: "Email akun hanya berubah setelah tautan verifikasi pada email baru diselesaikan.",
+  });
+
+  await getTransporter().sendMail({
+    from: resolveFrom(),
+    to: params.to,
+    subject: "Konfirmasi perubahan email CloudsDays",
+    text: `Ada permintaan untuk mengganti email akun CloudsDays menjadi ${params.newEmail}. Konfirmasi: ${params.url}\n\nJika bukan kamu yang meminta, abaikan email ini.`,
+    html,
+  });
+}
+
 export async function sendResetPasswordEmail(params: {
   to: string;
   name: string;

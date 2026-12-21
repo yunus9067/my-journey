@@ -14,9 +14,11 @@ import { CalendarDays } from "lucide-react";
 import { DailyChecklist } from "./daily-checklist";
 import { ScheduleList } from "./schedule-list";
 import { daysLabel } from "@/lib/i18n";
+import { StreakFlameMascot, useStreakMascotState } from "@/components/StreakFlameMascot";
 
 export function DayDetailPanel({ date, data, streak }: { date: string; data: DeskData; streak: number }) {
   const { t, lang } = useLanguage();
+  const mascotState = useStreakMascotState(streak);
   const marker = data.markers[date] ?? emptyMarker;
   const { showCommemorations } = useHolidayPreferences();
   const holidays = getHolidaysForDate(date).filter(item => showCommemorations || item.category !== "peringatan");
@@ -24,7 +26,7 @@ export function DayDetailPanel({ date, data, streak }: { date: string; data: Des
     <div className="day-detail">
       <div className="detail-heading">
         <h2>{formatDate(date, { weekday: "long", day: "numeric", month: "short" }, lang)}</h2>
-        <span className="journey-streak-badge">🔥 Streak {daysLabel(lang, streak)}</span>
+        <span className="journey-streak-badge"><StreakFlameMascot state={streak === 0 ? "decrease" : mascotState} size="sm" showEffects={false} /> {t("Streak")} {daysLabel(lang, streak)}</span>
       </div>
       {holidays.length > 0 && <div className="holiday-info" aria-label={t("Hari besar tanggal ini")}>
         <CalendarDays size={16} aria-hidden="true" />

@@ -44,12 +44,16 @@ html[data-season] .journal-auth {
 html[data-season] .desk-root .book-cover {
   background-image: repeating-linear-gradient(90deg, #ffffff08 0 1px, transparent 1px 3px),
     repeating-linear-gradient(0deg, #263b2710 0 1px, transparent 1px 4px),
-    linear-gradient(115deg, color-mix(in srgb, var(--season-cover) 80%, white), var(--season-cover) 65%, color-mix(in srgb, var(--season-cover) 82%, #242923));
-  border-color: color-mix(in srgb, var(--season-cover) 75%, #242923);
+    linear-gradient(115deg, var(--user-book-light, color-mix(in srgb, var(--season-cover) 80%, white)), var(--user-book-cover, var(--season-cover)) 65%, var(--user-book-dark, color-mix(in srgb, var(--season-cover) 82%, #242923)));
+  border-color: color-mix(in srgb, var(--user-book-cover, var(--season-cover)) 75%, #242923);
 }
-html[data-season] .book-elastic, html[data-season] .book-ribbon, html[data-season] .journey-ribbon {
+html[data-season] .book-elastic, html[data-season] .journey-ribbon {
   background: var(--season-action);
 }
+html[data-season] .desk-root .book-elastic { background: var(--user-book-ribbon, var(--season-action)); }
+html[data-season] .book-ribbon { background: var(--user-book-ribbon, var(--season-action)); }
+html[data-season] .desk-root .book-pages { border-color: color-mix(in srgb, var(--user-book-cover, var(--season-cover)) 75%, #242923); }
+html[data-season] .desk-root .book-spine { background: color-mix(in srgb, var(--user-book-dark, var(--season-cover)) 78%, transparent); }
 html[data-season] #lamp-light stop, html[data-season] .lamp-glow-stop { stop-color: var(--season-lamp-beam); }
 html[data-season] .avatar { background: var(--season-accent-soft); }
 html[data-season] .desk-streak .streak-day.active i,
@@ -84,6 +88,47 @@ html[data-season] .streak-day.active i { background: var(--season-accent); }
 .auth-season-picker .season-trigger { width: 38px; height: 38px; padding: 0; }
 .desk-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
 .desk-title-row .desk-surface-title { margin-bottom: 0; }
+.desk-customize-trigger {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 29px; padding: 4px 8px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--surface); font-size: 10px; font-weight: 700;
+  transition: background-color .25s ease, border-color .25s ease, transform .25s ease;
+}
+.desk-customize-trigger:hover { border-color: var(--season-accent); background: var(--season-accent-soft); transform: translateY(-1px); }
+.book-user-sticker { position: absolute; z-index: 2; display: grid; place-items: center; width: 25px; height: 25px; color: #675783; border: 1px solid #ffffff8a; border-radius: 9px; background: #f5eeffde; box-shadow: 0 2px 5px #27313a24; }
+.book-user-sticker.slot-top-left { top: 5%; left: 8%; }
+.book-user-sticker.slot-top-right { top: 6%; right: 8%; }
+.book-user-sticker.slot-bottom-left { bottom: 6%; left: 8%; }
+.book-user-sticker.slot-bottom-right { bottom: 6%; right: 8%; }
+.desk-customize-dialog { width: min(540px, calc(100vw - 24px)); max-height: min(88dvh, 760px); overflow-x: hidden; overflow-y: auto; }
+.desk-customize-dialog .dialog-content { padding: 18px; }
+.customize-body { display: grid; gap: 16px; }
+.customize-body section { min-width: 0; }
+.customize-body h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--ink); font-size: 13px; font-weight: 800; }
+.customize-body h3 small { color: var(--muted); font-size: 11px; font-weight: 600; }
+.customize-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.customize-options button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--surface); font-size: 11px; font-weight: 650; transition: background-color .2s ease, border-color .2s ease; }
+.customize-options button[aria-pressed="true"] { border-color: var(--season-accent); background: var(--season-accent-soft); }
+.customize-options button:disabled { opacity: .48; }
+.customize-season-preview { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 11px; color: var(--ink); background: color-mix(in srgb, var(--season-accent-soft) 58%, var(--surface)); font-size: 11px; font-weight: 750; }
+.customize-season-preview small { margin-left: auto; color: var(--muted); font-size: 10px; font-weight: 500; }
+.customize-season-swatch { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 10%, transparent); }
+.book-color-options { display: flex; flex-wrap: wrap; gap: 9px; }
+.book-color-options button { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid transparent; border-radius: 50%; color: white; box-shadow: 0 1px 4px #25232038; }
+.book-color-options button[aria-pressed="true"] { outline: 2px solid var(--season-accent); outline-offset: 2px; }
+.sticker-slot-list { display: grid; gap: 5px; margin-top: 9px; }
+.sticker-slot-list label { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11px; }
+.sticker-slot-list select { max-width: 145px; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; color: var(--ink); background: var(--surface); font-size: 11px; }
+.customize-book-preview { position: relative; width: 100px; aspect-ratio: .76; margin: 8px auto 2px; border: 2px solid color-mix(in srgb, var(--preview-cover) 78%, #252320); border-radius: 7px 11px 9px 7px; background: linear-gradient(115deg, color-mix(in srgb, var(--preview-cover) 65%, white), var(--preview-cover) 64%, color-mix(in srgb, var(--preview-cover) 75%, #242923)); box-shadow: 3px 5px 9px #25232029; }
+.customize-preview-spine { position: absolute; inset: 0 auto 0 7px; width: 2px; background: color-mix(in srgb, var(--preview-ribbon) 75%, transparent); }
+.customize-preview-label { position: absolute; top: 31%; left: 21%; width: 59%; padding: 6px 2px; border-radius: 4px; background: #efe2c8; color: #574b35; font-size: 10px; font-weight: 800; line-height: 1.2; text-align: center; }
+.customize-preview-sticker { position: absolute; z-index: 2; display: grid; place-items: center; width: 19px; height: 19px; border: 1px solid #ffffff90; border-radius: 6px; background: #f5eeffeb; color: #675783; }
+.customize-preview-sticker.slot-top-left { top: 5%; left: 8%; }.customize-preview-sticker.slot-top-right { top: 6%; right: 8%; }
+.customize-preview-sticker.slot-bottom-left { bottom: 6%; left: 8%; }.customize-preview-sticker.slot-bottom-right { bottom: 6%; right: 8%; }
+.customize-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 2px; }
+.customize-actions .desk-primary { min-height: 37px; font-size: 12px; }
+.customize-reset { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 700; }
+.customize-reset:hover { color: var(--ink); background: var(--season-accent-soft); }
+@media (prefers-reduced-motion: reduce) { .desk-customize-trigger, .customize-options button { transition: none; } }
 .desk-frame { position: relative; min-width: 0; }
 .seasonal-decor { position: absolute; inset: 0; pointer-events: none; user-select: none; }
 .season-art-set { display: none; }

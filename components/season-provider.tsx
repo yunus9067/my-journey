@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { SeasonContext } from "@/hooks/use-season";
 import { syncPreferencesPatch } from "@/lib/cloud-sync";
 import {
@@ -51,13 +51,13 @@ export function SeasonProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  function setPreference(next: SeasonPreference) {
+  const setPreference = useCallback((next: SeasonPreference) => {
     try {
       window.localStorage.setItem(SEASON_STORAGE_KEY, next);
     } catch { /* Tetap gunakan pilihan dalam memori. */ }
     window.dispatchEvent(new CustomEvent("aturharimu-season-change", { detail: next }));
     syncPreferencesPatch({ seasonPref: next });
-  }
+  }, []);
 
   return (
     <SeasonContext.Provider value={{ season, preference, setPreference }}>

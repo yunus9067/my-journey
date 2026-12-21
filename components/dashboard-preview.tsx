@@ -2,10 +2,11 @@
 
 import { useLanguage } from "@/hooks/use-language";
 
-import { Coffee, Flame, NotebookText, Pin, Sparkles, Star } from "lucide-react";
+import { Coffee, NotebookText, Pin, Sparkles, Star } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import { daysLabel } from "@/lib/i18n";
+import { StreakFlameMascot, useStreakMascotState } from "@/components/StreakFlameMascot";
 
 const tasks = ["Review bab 3", "Latihan soal", "Rapikan catatan"] as const;
 
@@ -16,6 +17,7 @@ export function DashboardPreview() {
   const progress = Math.round(checked.filter(Boolean).length / tasks.length * 100);
   const complete = progress === 100;
   const streak = complete ? 6 : 5;
+  const mascotState = useStreakMascotState(streak);
 
   return (
     <section className="preview-frame" aria-label={t("Pratinjau Dashboard")}>
@@ -53,11 +55,11 @@ export function DashboardPreview() {
         </article>
         <article className="preview-card streak-card">
           <h2>{t("Streak")}</h2>
-          <div className="streak-value"><span className="flame-icon"><Flame size={32} fill="currentColor" aria-hidden="true" /></span><strong>{daysLabel(lang, streak)}</strong></div>
+          <div className="streak-value"><StreakFlameMascot state={mascotState} size="lg" /><strong>{daysLabel(lang, streak)}</strong></div>
           <div className="streak-days" aria-label={t("{n} dari 7 hari aktif", { n: streak })}>
             {(["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"] as const).map((day, index) => (
               <span className={index < streak ? "streak-day active" : "streak-day"} key={day} aria-hidden="true">
-                <i /><small>{t(day)}</small>
+                {index < streak ? <StreakFlameMascot size="sm" showEffects={false} /> : <i />}<small>{t(day)}</small>
               </span>
             ))}
           </div>

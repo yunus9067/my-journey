@@ -29,7 +29,11 @@ export function DailyChecklist({ date, tasks }: { date: string; tasks: Checklist
             : <button className="row-action" type="button" aria-label={t("Hapus tugas") + " " + task.title} onClick={() => setDeleting(task.id)}><Trash2 size={14} /></button>}
         </div>)}
       </div>
-      <form className="inline-add" onSubmit={submit}><Plus size={15} /><input aria-label={t("Tambah tugas")} placeholder={t("Tambah tugas...")} value={title} maxLength={100} onChange={event => setTitle(event.target.value)} /></form>
+      <form className="inline-add" onSubmit={submit}>
+        <Plus className="inline-add-plus" size={16} aria-hidden="true" />
+        <input aria-label={t("Tambah tugas")} placeholder={t("Tambah tugas...")} value={title} maxLength={100} onChange={event => setTitle(event.target.value)} />
+        {title.trim() && <button className="inline-add-submit" type="submit">{t("Tambah")} <span aria-hidden="true">↵</span></button>}
+      </form>
     </section>
   );
 }

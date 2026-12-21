@@ -5,6 +5,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useEffect, useRef, useState } from "react";
 import { Check, Leaf, Snowflake, Sun, Flower2, Palette } from "lucide-react";
 import { useSeason } from "@/hooks/use-season";
+import { useDeskCustomization } from "@/hooks/use-desk-customization";
 import { SEASONS, seasonLabel, type SeasonId, type SeasonPreference } from "@/lib/seasons";
 
 const icons = { winter: Snowflake, spring: Flower2, summer: Sun, fall: Leaf };
@@ -12,7 +13,8 @@ const choices: SeasonPreference[] = ["auto", "winter", "spring", "summer", "fall
 
 export function SeasonPicker({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
   const { t, lang } = useLanguage();
-  const { season, preference, setPreference } = useSeason();
+  const { season } = useSeason();
+  const { preferences, save } = useDeskCustomization();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -38,10 +40,12 @@ export function SeasonPicker({ compact = false, className = "" }: { compact?: bo
     {open && <div className="season-menu" role="group" aria-label={t("Pilihan tema musim")}>
       {choices.map(choice => {
         const ChoiceIcon = choice === "auto" ? Palette : icons[choice as SeasonId];
-        return <button key={choice} type="button" aria-pressed={preference === choice} onClick={() => {
-          setPreference(choice); setOpen(false); trigger.current?.focus();
-        }}><ChoiceIcon size={16} aria-hidden="true" /><span>{choice === "auto" ? t("Otomatis (Ikut Bulan)") : SEASONS[choice].name}</span>
-          {preference === choice && <Check size={15} aria-hidden="true" />}</button>;
+        const selected = preferences.seasonMode === (choice === "fall" ? "autumn" : choice);
+        return <button key={choice} type="button" aria-pressed={selected} onClick={() => {
+          void save({ ...preferences, seasonMode: choice === "fall" ? "autumn" : choice }).catch(() => {});
+          setOpen(false); trigger.current?.focus();
+        }}><ChoiceIcon size={16} aria-hidden="true" /><span>{choice === "auto" ? t("Otomatis (Ikut Bulan)") : choice === "fall" ? t("Autumn") : SEASONS[choice].name}</span>
+          {selected && <Check size={15} aria-hidden="true" />}</button>;
       })}
     </div>}
   </div>;
