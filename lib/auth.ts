@@ -113,6 +113,10 @@ function createAuth() {
         }
       }),
     },
+    session: {
+      expiresIn: 60 * 60 * 24 * 30, // 30 hari
+      updateAge: 60 * 60 * 24, // perpanjang otomatis tiap 1 hari aktif
+    },
     advanced: {
       useSecureCookies: resolveUseSecureCookies(),
     },
