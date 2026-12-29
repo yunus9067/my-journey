@@ -9,6 +9,7 @@ import { LanguageToggle } from "@/components/language-toggle";
 import { useLanguage } from "@/hooks/use-language";
 import { authClient } from "@/lib/auth-client";
 import { flushCloudWrites } from "@/lib/cloud-sync";
+import { disableDailyPush } from "@/lib/push-client";
 import { displayNickname } from "@/lib/i18n";
 import { resetCloudSession } from "@/lib/storage";
 import type { Theme } from "@/lib/types";
@@ -31,6 +32,7 @@ export function DeskHeader({ nickname, nicknameIsDefault, theme, onToggleTheme }
     setLoggingOut(true);
     try {
       await flushCloudWrites();
+      try { await disableDailyPush(); } catch { /* Logout remains available if push cleanup fails. */ }
       await authClient.signOut();
     } catch {
       // Tetap reset state lokal dan arahkan ke halaman login.

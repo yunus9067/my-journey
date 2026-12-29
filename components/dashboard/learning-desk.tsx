@@ -2,7 +2,8 @@
 
 import { useLanguage } from "@/hooks/use-language";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { refreshDailyPush } from "@/lib/push-client";
 import { Plus, Sparkles } from "lucide-react";
 import { useDesk } from "@/lib/use-desk";
 import { localDate } from "@/lib/mock-data";
@@ -32,6 +33,7 @@ function greeting(hour: number): TranslationKey {
 
 export function LearningDesk() {
   const { t, lang } = useLanguage();
+  useEffect(() => { void refreshDailyPush(lang).catch(() => {}); }, [lang]);
   const { season } = useSeason();
   const { data, now, updateData, streakStats } = useDesk();
   const [adding, setAdding] = useState<QuickItem["kind"] | null>(null);

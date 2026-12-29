@@ -14,6 +14,12 @@ RUN mkdir -p public
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
+FROM deps AS push-worker
+COPY scripts/push-worker.cjs ./scripts/push-worker.cjs
+COPY lib/push-time.cjs ./lib/push-time.cjs
+USER node
+CMD ["node", "scripts/push-worker.cjs"]
+
 FROM base AS runner
 WORKDIR /app
 ENV NODE_ENV=production

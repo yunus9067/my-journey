@@ -107,3 +107,15 @@ CREATE TABLE IF NOT EXISTS user_desk_preferences (
     CHECK (jsonb_typeof("bookStickers") = 'array' AND jsonb_array_length("bookStickers") <= 4),
   "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  endpoint TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+  subscription JSONB NOT NULL,
+  timezone TEXT NOT NULL,
+  language TEXT NOT NULL DEFAULT 'id' CHECK (language IN ('id', 'en')),
+  last_sent_date TEXT,
+  retry_after TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS push_subscriptions_user_idx ON push_subscriptions(user_id);

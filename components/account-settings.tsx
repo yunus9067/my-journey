@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DailyPushSettings } from "@/components/daily-push-settings";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Laptop, LogOut, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
@@ -228,6 +229,7 @@ export function AccountSettings() {
             <button type="button" disabled={uploadBusy || !image} onClick={() => void resetAvatar()} className="min-h-10 rounded-xl border border-line bg-paper px-4 text-sm font-semibold text-muted hover:bg-lavender disabled:opacity-50">{t("Hapus foto / pakai inisial")}</button>
           </div>
         </section>
+        <DailyPushSettings />
         <section className="space-y-4 rounded-2xl border border-line bg-surface p-5 sm:p-6">
           <div><h2 className="text-lg font-bold">{t("Ganti email")}</h2><p className="mt-1 text-sm text-muted">{t("Email baru aktif setelah verifikasi selesai.")}</p></div>
           {account.googleOnly ? <p className="rounded-xl border border-lavender bg-lavender/40 p-4 text-sm">{t("Akun ini hanya terhubung ke Google. Kelola email melalui Google agar akses akun tetap cocok.")}</p> : !account.canChangeEmail ? <p className="rounded-xl border border-lavender bg-lavender/40 p-4 text-sm">{t("Pengiriman email verifikasi belum tersedia. Hubungi pengelola CloudsDays.")}</p> : <form onSubmit={changeEmail} className="flex flex-col gap-3 sm:flex-row sm:items-end">
